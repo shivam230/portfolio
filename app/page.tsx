@@ -1,10 +1,6 @@
 import type { CSSProperties } from "react";
-import Avatar from "@/components/Avatar";
 import BackToTop from "@/components/BackToTop";
-import BookCall from "@/components/BookCall";
-import Clock from "@/components/Clock";
-import EmailButton from "@/components/EmailButton";
-import Marquee from "@/components/Marquee";
+import Hero from "@/components/Hero";
 import TooltipGroup from "@/components/TooltipGroup";
 import { AppRow, ProjectRow } from "@/components/Rows";
 import Duo from "@/components/Duo";
@@ -13,20 +9,6 @@ import {
   MarkClaude, MarkFigma, MarkFigmaColor, MarkFinalCut, MarkFinalCutColor,
 } from "@/components/brand";
 import { apps, EMAIL, projects, services, socials } from "@/lib/data";
-
-/** Words blur in one after another, once, on load. */
-function Words({ text, from = 0 }: { text: string; from?: number }) {
-  return (
-    <>
-      {text.split(" ").map((w, i) => (
-        <span className="word" key={i} style={{ "--i": from + i } as CSSProperties}>
-          {w}
-          {i < text.split(" ").length - 1 ? " " : ""}
-        </span>
-      ))}
-    </>
-  );
-}
 
 /**
  * Section title split into words, so each word can blur in on reveal
@@ -48,55 +30,14 @@ function Title({ id, text }: { id: string; text: string }) {
   );
 }
 
-const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 // Single-colour marks just take their brand colour on hover (see .icon-btn in globals.css).
 const brand = (c: string) => ({ "--brand": c }) as CSSProperties;
 
 export default function Home() {
-  const line1 = "I take SaaS products";
-  const line2 = "from logo to launch.";
   return (
     <main className="page">
       <div className="col">
-        {/* ——— Hero ——— */}
-        <header className="hero">
-          <div className="identity enter" style={d(0)}>
-            <Avatar />
-            <div className="who">
-              <p className="name">Shivam Itankar</p>
-              <p className="role">
-                Creative Design <s className="strike">Engineer</s> · <Clock />
-              </p>
-            </div>
-          </div>
-
-          <div className="intro">
-            <h1 className="h1" aria-label={`${line1} ${line2}`}>
-              <span aria-hidden="true">
-                <Words text={line1} />
-                <br />
-                <Words text={line2} from={line1.split(" ").length} />
-              </span>
-            </h1>
-            <p className="lede enter" style={d(520)}>
-              Brand Design, Product Design and Development.
-              <br />
-              Off the clock, I ship my own{" "}
-              <a className="link" href="#apps">apps</a> and shoot{" "}
-              <a className="link" href="#film">films</a>.
-            </p>
-          </div>
-
-          <div className="trusted enter" style={d(620)}>
-            <p className="trusted-label">Trusted by</p>
-            <Marquee />
-          </div>
-
-          <div className="ctas enter" style={d(700)}>
-            <BookCall />
-            <EmailButton />
-          </div>
-        </header>
+        <Hero />
 
         {/* ——— Work ——— */}
         <section id="work" className="section" data-reveal aria-labelledby="work-h">

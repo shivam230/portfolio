@@ -1,0 +1,303 @@
+/* ————————————————————————————————————————————————
+   /crown — one section at a time, turned like a watch crown.
+   Positions on the wheels are written per frame by Crown.tsx; this file
+   holds type, colour, the active-row details and section transitions.
+   ———————————————————————————————————————————————— */
+html.crown-mode,
+html.crown-mode body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* Nothing scrolls under the page edges here, so the edge blur (a costly
+   backdrop-filter that re-renders while the wheels turn) has no job to do. */
+html.crown-mode .gradual-blur {
+  display: none;
+}
+
+.cr-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  touch-action: none;
+  /* Same rule as the JS, so the intro sits right before hydration */
+  --list-ax: max(280px, calc(50vw - 240px));
+  --nav-ax: max(110px, calc(var(--list-ax) - 180px));
+}
+@media (max-width: 719px) {
+  .cr-stage {
+    --list-ax: 20px;
+  }
+}
+
+/* Wheels stay hidden until the first paint has placed every label */
+.cr-wheel {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.cr-stage:not([data-ready]) .cr-wheel {
+  opacity: 0;
+}
+
+.cr-nav-item,
+.cr-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  white-space: nowrap;
+  pointer-events: auto;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ——— Nav wheel ——— */
+.cr-nav-item {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+/* Bigger hit area than the label */
+.cr-nav-item::before {
+  content: "";
+  position: absolute;
+  inset: -8px -10px;
+}
+.cr-nav-item[aria-current="true"] {
+  color: var(--text-1);
+}
+
+/* ——— List wheels ——— */
+.cr-item {
+  display: block;
+  height: 28px;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+  color: var(--text-2);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  transition: color 200ms ease;
+}
+.cr-item[data-active] {
+  color: var(--text-1);
+}
+.cr-item:focus-visible .cr-name {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text-2);
+}
+span.cr-item[data-active] {
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cr-nav-item:hover,
+  .cr-item:hover {
+    color: var(--text-1);
+  }
+}
+
+/* The active row opens up: details slide in beside the name */
+.cr-det {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0;
+  color: var(--text-3);
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    transform 240ms var(--ease-out);
+}
+.cr-item[data-active] .cr-det {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 70ms;
+}
+.cr-pills {
+  display: flex;
+  gap: 6px;
+}
+.cr-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+.cr-year {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.cr-mark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--text-2);
+}
+.cr-item[data-active] .duo-mono {
+  opacity: 0;
+}
+.cr-item[data-active] .duo-color {
+  opacity: 1;
+}
+.cr-arrow {
+  color: var(--text-1);
+  flex: none;
+}
+
+/* ——— Sections: one on screen; the next rises in, the last lifts away ——— */
+.cr-sec {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* only its rows, intro and footer take clicks, so the nav stays reachable */
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(6px);
+  transition:
+    opacity 320ms ease,
+    transform 520ms var(--ease-out),
+    filter 360ms ease,
+    visibility 0s linear 520ms;
+}
+.cr-sec[data-state="before"] {
+  transform: translateY(-28px);
+}
+.cr-sec[data-state="after"] {
+  transform: translateY(28px);
+}
+.cr-sec[data-state="active"] {
+  opacity: 1;
+  visibility: visible;
+  filter: none;
+  transform: none;
+  transition-delay: 80ms, 80ms, 80ms, 0s;
+}
+
+.cr-intro,
+.cr-foot {
+  pointer-events: auto;
+}
+.cr-intro {
+  position: absolute;
+  left: var(--list-ax);
+  top: 50%;
+  width: min(480px, calc(100vw - 40px));
+  transform: translateY(-50%);
+}
+
+.cr-foot {
+  position: absolute;
+  left: var(--list-ax);
+  bottom: 48px;
+  width: min(480px, calc(100vw - 40px));
+}
+
+/* First-visit hint, gone after the first turn */
+.cr-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--text-3);
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.cr-hint[data-off] {
+  opacity: 0;
+}
+.cr-hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  .cr-hint-desk {
+    display: none;
+  }
+  .cr-hint-touch {
+    display: inline;
+  }
+}
+
+.cr-mhead {
+  display: none;
+}
+
+/* ——— Phones: no nav wheel; the section name sits up top, details wrap under the name ——— */
+@media (max-width: 719px) {
+  .cr-nav {
+    display: none;
+  }
+  .cr-mhead {
+    display: block;
+    position: absolute;
+    top: 28px;
+    left: 20px;
+    margin: 0;
+    font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.4px;
+    color: var(--text-1);
+  }
+  .cr-item {
+    height: 26px;
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .cr-det {
+    left: 0;
+    top: calc(100% + 6px);
+    height: auto;
+    width: calc(100vw - var(--wheel-ax, 56px) - 20px);
+    flex-wrap: wrap;
+    white-space: normal;
+    row-gap: 8px;
+    transform: translateY(-4px);
+  }
+  .cr-foot {
+    bottom: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-sec,
+  .cr-sec[data-state] {
+    transform: none;
+    filter: none;
+    transition:
+      opacity 200ms ease,
+      visibility 0s linear 200ms;
+  }
+  .cr-sec[data-state="active"] {
+    transition-delay: 0s;
+  }
+  .cr-det {
+    transform: none;
+  }
+}
