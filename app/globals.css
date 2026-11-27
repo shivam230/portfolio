@@ -181,17 +181,19 @@ img {
   }
 }
 
-/* Below the fold: revealed once on entry (only when JS is there to do it) */
+/* Below the fold: revealed once on entry (only when JS is there to do it).
+   The section fades up from nothing; its title words and rows are animated
+   in by Effects.tsx (blur-in words, then a 60ms row stagger). */
 html.js [data-reveal] {
   opacity: 0;
-  transform: translateY(12px);
 }
 html.js [data-reveal][data-in="true"] {
   opacity: 1;
-  transform: none;
-  transition:
-    opacity 700ms var(--ease-out),
-    transform 700ms var(--ease-out);
+  transition: opacity 400ms ease-out;
+}
+.tw {
+  display: inline-block;
+  white-space: pre;
 }
 
 /* ————————————————————————————————————————————————
@@ -529,10 +531,6 @@ html.js .avatar[data-intro="fx"] .avatar-img {
   padding: 0 18px;
   background: var(--text-1);
   color: var(--bg);
-}
-/* Inside the Liquid Metal ring the pill is a dark lens; keep the label light */
-.metal-fx-content .btn-primary {
-  color: var(--text-1);
 }
 .magnet-inner {
   display: inline-block;
@@ -1040,9 +1038,6 @@ a.row:active .row-mark .duo-color {
   }
   .colon {
     animation: none;
-  }
-  html.js [data-reveal] {
-    transform: none;
   }
   .avatar,
   .wave {

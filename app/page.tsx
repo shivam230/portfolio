@@ -28,6 +28,26 @@ function Words({ text, from = 0 }: { text: string; from?: number }) {
   );
 }
 
+/**
+ * Section title split into words, so each word can blur in on reveal
+ * (see Effects). Screen readers get the plain text from aria-label.
+ */
+function Title({ id, text }: { id: string; text: string }) {
+  const words = text.split(" ");
+  return (
+    <h2 className="h2" id={id} aria-label={text}>
+      <span aria-hidden="true">
+        {words.map((w, i) => (
+          <span className="tw" key={i}>
+            {w}
+            {i < words.length - 1 ? " " : ""}
+          </span>
+        ))}
+      </span>
+    </h2>
+  );
+}
+
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 // Single-colour marks just take their brand colour on hover (see .icon-btn in globals.css).
 const brand = (c: string) => ({ "--brand": c }) as CSSProperties;
@@ -80,7 +100,7 @@ export default function Home() {
 
         {/* ——— Work ——— */}
         <section id="work" className="section" data-reveal aria-labelledby="work-h">
-          <h2 className="h2" id="work-h">Selected Work</h2>
+          <Title id="work-h" text="Selected Work" />
           <ul className="list" aria-label="Selected work">
             {projects.map((p) => (
               <ProjectRow key={p.slug} p={p} />
@@ -90,7 +110,7 @@ export default function Home() {
 
         {/* ——— Apps ——— */}
         <section id="apps" className="section" data-reveal aria-labelledby="apps-h">
-          <h2 className="h2" id="apps-h">Apps &amp; Experiments</h2>
+          <Title id="apps-h" text="Apps & Experiments" />
           <ul className="list" aria-label="Apps and experiments">
             {apps.map((a) => (
               <AppRow key={a.name} a={a} />
@@ -100,7 +120,7 @@ export default function Home() {
 
         {/* ——— Film ——— */}
         <section id="film" className="section" data-reveal aria-labelledby="film-h">
-          <h2 className="h2" id="film-h">Film</h2>
+          <Title id="film-h" text="Film" />
           <p className="body">I shoot, edit, direct and script.</p>
           <ul className="list" aria-label="Film">
             <AppRow a={{ name: "@visualsby_shivam", line: "Reels, vlogs and brand films", store: "instagram", href: socials.instagram }} />
@@ -110,7 +130,7 @@ export default function Home() {
         {/* ——— Services + Stack ——— */}
         <div className="two" data-reveal>
           <section className="section" aria-labelledby="services-h">
-            <h2 className="h2" id="services-h">Services</h2>
+            <Title id="services-h" text="Services" />
             <ul className="plain">
               {services.map((s) => (
                 <li key={s}>{s}</li>
@@ -118,7 +138,7 @@ export default function Home() {
             </ul>
           </section>
           <section className="section" aria-labelledby="stack-h">
-            <h2 className="h2" id="stack-h">Stack</h2>
+            <Title id="stack-h" text="Stack" />
             <TooltipGroup className="icons icons-stack">
               <span className="icon-btn is-mark" data-tip="Figma" tabIndex={0} aria-label="Figma">
                 <Duo mono={<MarkFigma width={20} height={20} />} color={<MarkFigmaColor width={20} height={20} />} />
@@ -135,7 +155,7 @@ export default function Home() {
 
         {/* ——— Contact ——— */}
         <section id="contact" className="section" data-reveal aria-labelledby="contact-h">
-          <h2 className="h2" id="contact-h">Contact</h2>
+          <Title id="contact-h" text="Contact" />
           <TooltipGroup className="icons icons-contact">
             <a className="icon-btn" style={brand("#3DD68C")} href={`mailto:${EMAIL}`} data-tip={`Copy ${EMAIL}`} data-copy aria-label={`Copy email ${EMAIL}`}>
               <IconEmail width={18} height={18} />
