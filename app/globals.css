@@ -755,8 +755,13 @@ a.row:active {
     clip-path: inset(0 0 0 0);
     transition-duration: 320ms;
   }
+  .row:hover .row-mark .duo-mono {
+    opacity: 0;
+  }
+  .row:hover .row-mark .duo-color {
+    opacity: 1;
+  }
   .row:hover .row-mark {
-    color: var(--text-1);
     opacity: 1;
     transform: none;
     transition-delay: 70ms;
@@ -766,10 +771,16 @@ a.row:active {
   outline-offset: 4px;
 }
 .row:focus-visible .row-name,
-.row:focus-visible .row-mark,
-a.row:active .row-name,
-a.row:active .row-mark {
+a.row:active .row-name {
   color: var(--text-1);
+}
+.row:focus-visible .row-mark .duo-mono,
+a.row:active .row-mark .duo-mono {
+  opacity: 0;
+}
+.row:focus-visible .row-mark .duo-color,
+a.row:active .row-mark .duo-color {
+  opacity: 1;
 }
 .row:focus-visible .pill,
 .row:focus-visible .row-year,

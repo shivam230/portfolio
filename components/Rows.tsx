@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { App, Project } from "@/lib/data";
-import { MarkAppStore, MarkGooglePlay, IconInstagram } from "./brand";
+import Duo from "./Duo";
+import { MarkAppStore, MarkAppStoreColor, MarkGooglePlay, MarkGooglePlayColor, IconInstagram, IconInstagramColor } from "./brand";
 import { ArrowRight, ArrowUpRight, Globe } from "./icons";
 
 export function ProjectRow({ p }: { p: Project }) {
@@ -30,10 +31,11 @@ function StoreMark({ store }: { store: App["store"] }) {
   if (!store) return null;
   return (
     <span className="row-mark" title={storeLabel[store]}>
-      {store === "appstore" && <MarkAppStore width={16} height={16} />}
-      {store === "playstore" && <MarkGooglePlay width={14} height={14} />}
-      {store === "web" && <Globe width={16} height={16} />}
-      {store === "instagram" && <IconInstagram width={15} height={15} />}
+      {/* Mono at rest, brand colour while the row is hovered */}
+      {store === "appstore" && <Duo mono={<MarkAppStore width={16} height={16} />} color={<MarkAppStoreColor width={16} height={16} />} />}
+      {store === "playstore" && <Duo mono={<MarkGooglePlay width={14} height={14} />} color={<MarkGooglePlayColor width={14} height={14} />} />}
+      {store === "web" && <Duo mono={<Globe width={16} height={16} />} color={<Globe width={16} height={16} style={{ color: "#3B9EFF" }} />} />}
+      {store === "instagram" && <Duo mono={<IconInstagram width={15} height={15} />} color={<IconInstagramColor width={15} height={15} />} />}
       <span className="sr-only">{storeLabel[store]}</span>
     </span>
   );
