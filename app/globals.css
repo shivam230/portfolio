@@ -296,8 +296,26 @@ html.js [data-reveal][data-in="true"] {
   filter: none;
   transform: none;
 }
+/* Intro: hold the photo back while the Image FX mosaic plays over it.
+   Only when JS runs, so the photo still shows without it. */
+html.js .avatar[data-intro="pending"] .avatar-img,
+html.js .avatar[data-intro="fx"] .avatar-img {
+  opacity: 0;
+  transition: none;
+}
+.avatar-img {
+  z-index: 1;
+}
+.avatar-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  pointer-events: none;
+}
 .wave {
   position: absolute;
+  z-index: 2;
   right: -9px;
   bottom: -7px;
   font-size: 15px;
@@ -340,39 +358,6 @@ html.js [data-reveal][data-in="true"] {
   flex-direction: column;
   gap: 16px;
 }
-.now {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--text-3);
-}
-.now-em {
-  color: var(--text-2);
-}
-.live {
-  position: relative;
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--live);
-  box-shadow: 0 0 6px rgb(61 214 140 / 0.6);
-}
-.live::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--live);
-  animation: ping 2.4s var(--ease-out) infinite;
-}
-@keyframes ping {
-  0% { transform: scale(1); opacity: 0.5; }
-  70%, 100% { transform: scale(3.2); opacity: 0; }
-}
-
 .h1 {
   font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
@@ -545,6 +530,10 @@ html.js [data-reveal][data-in="true"] {
   background: var(--text-1);
   color: var(--bg);
 }
+/* Inside the Liquid Metal ring the pill is a dark lens; keep the label light */
+.metal-fx-content .btn-primary {
+  color: var(--text-1);
+}
 .magnet-inner {
   display: inline-block;
   transform: translate(var(--mx, 0px), var(--my, 0px));
@@ -552,7 +541,7 @@ html.js [data-reveal][data-in="true"] {
 }
 /* better-ui: depth via a shadow ring, with a transparent border kept for forced-colors */
 .btn-ghost {
-  padding: 0 14px 0 16px;
+  padding: 0 18px;
   background: var(--surface-2);
   color: var(--text-1);
   border: 1px solid transparent;
@@ -566,41 +555,6 @@ html.js [data-reveal][data-in="true"] {
     background: #1f1f23;
     box-shadow: var(--ring-hover);
   }
-}
-.swap {
-  display: grid;
-}
-.swap > span {
-  grid-area: 1 / 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition:
-    opacity 200ms ease,
-    filter 200ms ease,
-    transform 200ms var(--ease-out);
-}
-.swap-a svg {
-  color: var(--text-2);
-}
-.swap-b svg {
-  color: var(--live);
-}
-.swap-b {
-  opacity: 0;
-  filter: blur(4px);
-  transform: scale(0.94);
-}
-[data-copied="true"] .swap-a {
-  opacity: 0;
-  filter: blur(4px);
-  transform: scale(0.94);
-}
-[data-copied="true"] .swap-b {
-  opacity: 1;
-  filter: none;
-  transform: none;
 }
 @media (max-width: 639px) {
   .btn {
@@ -1084,7 +1038,6 @@ a.row:active .row-mark .duo-color {
     animation: none;
     transform: none;
   }
-  .live::after,
   .colon {
     animation: none;
   }
@@ -1108,4 +1061,76 @@ a.row:active .row-mark .duo-color {
 .beam {
   display: inline-flex;
   border-radius: 999px;
+}
+
+/* Bottom rainbow light. A pre-blurred spectrum image drifts sideways with
+   transform only; a static vignette in the page colour shapes it into an
+   ellipse (cheaper than a mask), and the grain stays on top. */
+.bottom-glow {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34vh;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  animation: glow-breathe 7s ease-in-out infinite;
+}
+.bottom-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 100% at 50% 100%, rgb(10 10 11 / 0) 0%, rgb(10 10 11 / 0.55) 42%, #0a0a0b 74%);
+}
+.bottom-glow-lift {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  opacity: 0.75;
+  will-change: transform, opacity;
+}
+.bottom-glow-band {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  background: url("/glow-spectrum.webp") repeat-x left bottom / 50% 100%;
+  will-change: transform;
+  animation: glow-drift 30s linear infinite;
+}
+.bottom-glow-edge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 1px;
+  background: url("/glow-spectrum.webp") repeat-x left bottom / 50% 6000%;
+  opacity: 0.9;
+  animation: glow-drift 30s linear infinite;
+}
+@keyframes glow-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes glow-breathe {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.44; }
+}
+@media (max-width: 639px) {
+  .bottom-glow {
+    height: 26vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-glow,
+  .bottom-glow-band,
+  .bottom-glow-edge {
+    animation: none;
+  }
+  .bottom-glow {
+    opacity: 0.36;
+  }
 }

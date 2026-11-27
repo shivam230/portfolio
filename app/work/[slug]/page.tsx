@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BookCall from "@/components/BookCall";
-import CopyEmail from "@/components/CopyEmail";
+import EmailButton from "@/components/EmailButton";
 import { ArrowLeft, ArrowUpRight } from "@/components/icons";
 import { projects } from "@/lib/data";
 
@@ -51,7 +51,7 @@ export default async function Case({ params }: { params: Promise<{ slug: string 
           </p>
           <div className="ctas enter" style={{ ["--d" as string]: "400ms" }}>
             <BookCall />
-            <CopyEmail />
+            <EmailButton />
           </div>
         </div>
       </div>

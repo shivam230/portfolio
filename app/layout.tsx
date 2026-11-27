@@ -3,6 +3,7 @@ import { Host_Grotesk, Inter } from "next/font/google";
 import Effects from "@/components/Effects";
 import ClickSpark from "@/components/rb/ClickSpark";
 import GradualBlur from "@/components/rb/GradualBlur";
+import BottomGlow from "@/components/BottomGlow";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -42,6 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ClickSpark sparkColor="#EDEDEF" sparkCount={8} sparkSize={7} sparkRadius={16} sparkWidth={1.5} duration={420}>
           {children}
         </ClickSpark>
+        {/* Faint rainbow light rising from the bottom edge (voice-glow) */}
+        <BottomGlow />
         {/* React Bits GradualBlur: content softly blurs out under the top and bottom edges */}
         <GradualBlur target="page" position="top" height="3.5rem" strength={1.2} layers={4} autoHide zIndex={20} />
         <GradualBlur target="page" position="bottom" height="5rem" strength={1.5} layers={5} autoHide zIndex={20} />

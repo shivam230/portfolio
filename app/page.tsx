@@ -3,10 +3,9 @@ import Avatar from "@/components/Avatar";
 import BackToTop from "@/components/BackToTop";
 import BookCall from "@/components/BookCall";
 import Clock from "@/components/Clock";
-import CopyEmail from "@/components/CopyEmail";
+import EmailButton from "@/components/EmailButton";
 import Marquee from "@/components/Marquee";
 import TooltipGroup from "@/components/TooltipGroup";
-import ShinyText from "@/components/rb/ShinyText";
 import { AppRow, ProjectRow } from "@/components/Rows";
 import Duo from "@/components/Duo";
 import {
@@ -52,15 +51,6 @@ export default function Home() {
           </div>
 
           <div className="intro">
-            <p className="now enter" style={d(80)}>
-              <span className="live" aria-hidden="true" />
-              <span>
-                Now designing the{" "}
-                <ShinyText className="now-em" color="#A0A0A6" shineColor="#FFFFFF" speed={2.4} delay={3.2} shineWidth={34} softness={0.9}>
-                  reql platform
-                </ShinyText>
-              </span>
-            </p>
             <h1 className="h1" aria-label={`${line1} ${line2}`}>
               <span aria-hidden="true">
                 <Words text={line1} />
@@ -84,7 +74,7 @@ export default function Home() {
 
           <div className="ctas enter" style={d(700)}>
             <BookCall />
-            <CopyEmail />
+            <EmailButton />
           </div>
         </header>
 
@@ -111,7 +101,7 @@ export default function Home() {
         {/* ——— Film ——— */}
         <section id="film" className="section" data-reveal aria-labelledby="film-h">
           <h2 className="h2" id="film-h">Film</h2>
-          <p className="body">I shoot, edit, direct and script. One reel did 500× my usual reach.</p>
+          <p className="body">I shoot, edit, direct and script.</p>
           <ul className="list" aria-label="Film">
             <AppRow a={{ name: "@visualsby_shivam", line: "Reels, vlogs and brand films", store: "instagram", href: socials.instagram }} />
           </ul>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { copyEmail } from "./CopyEmail";
+import { copyEmail } from "@/lib/copy";
 
 /**
  * One tooltip per group. The first one waits 300ms so a passing cursor
