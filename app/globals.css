@@ -883,7 +883,7 @@ a.row:active {
   color: var(--text-2);
   border-radius: 10px;
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: color 200ms ease;
 }
 .icon-btn.is-mark {
   width: 36px;
@@ -907,18 +907,54 @@ a.row:active {
   position: relative;
   transition: transform 160ms var(--ease-out);
 }
+/* Brand colour on hover. Single-colour marks (Claude, X, email) shift
+   their currentColor to --brand; multi-colour ones cross-fade a mono layer
+   into a full-colour twin, like the client logos. */
+.duo {
+  position: relative;
+  display: grid;
+}
+.duo > * {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition: opacity 200ms ease;
+}
+.duo-color {
+  opacity: 0;
+}
 @media (hover: hover) and (pointer: fine) {
   .icon-btn:hover {
-    color: var(--text-1);
+    color: var(--brand, var(--text-1));
   }
   .icon-btn:hover::before {
     opacity: 1;
     transform: none;
   }
+  .icon-btn:hover .duo-mono {
+    opacity: 0;
+  }
+  .icon-btn:hover .duo-color {
+    opacity: 1;
+  }
+}
+.icon-btn:focus-visible {
+  color: var(--brand, var(--text-1));
 }
 .icon-btn:focus-visible::before {
   opacity: 1;
   transform: none;
+}
+.icon-btn:focus-visible .duo-mono,
+.icon-btn:active .duo-mono {
+  opacity: 0;
+}
+.icon-btn:focus-visible .duo-color,
+.icon-btn:active .duo-color {
+  opacity: 1;
+}
+.icon-btn:active {
+  color: var(--brand, var(--text-1));
 }
 .icon-btn:active svg {
   transform: scale(0.88);

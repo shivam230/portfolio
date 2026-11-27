@@ -9,8 +9,10 @@ import Marquee from "@/components/Marquee";
 import TooltipGroup from "@/components/TooltipGroup";
 import ShinyText from "@/components/rb/ShinyText";
 import { AppRow, ProjectRow } from "@/components/Rows";
+import Duo from "@/components/Duo";
 import {
-  IconEmail, IconInstagram, IconLinkedIn, IconX, MarkClaude, MarkFigma, MarkFinalCut,
+  IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconX,
+  MarkClaude, MarkFigma, MarkFigmaColor, MarkFinalCut, MarkFinalCutColor,
 } from "@/components/brand";
 import { apps, EMAIL, projects, services, socials } from "@/lib/data";
 
@@ -29,6 +31,8 @@ function Words({ text, from = 0 }: { text: string; from?: number }) {
 }
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+// Single-colour marks just take their brand colour on hover (see .icon-btn in globals.css).
+const brand = (c: string) => ({ "--brand": c }) as CSSProperties;
 
 export default function Home() {
   const line1 = "I take SaaS products";
@@ -128,13 +132,13 @@ export default function Home() {
             <h2 className="h2" id="stack-h">Stack</h2>
             <TooltipGroup className="icons icons-stack">
               <span className="icon-btn is-mark" data-tip="Figma" tabIndex={0} aria-label="Figma">
-                <MarkFigma width={20} height={20} />
+                <Duo mono={<MarkFigma width={20} height={20} />} color={<MarkFigmaColor width={20} height={20} />} />
               </span>
-              <span className="icon-btn is-mark" data-tip="Claude Code" tabIndex={0} aria-label="Claude Code">
+              <span className="icon-btn is-mark" style={brand("#D97757")} data-tip="Claude Code" tabIndex={0} aria-label="Claude Code">
                 <MarkClaude width={20} height={20} />
               </span>
               <span className="icon-btn is-mark" data-tip="Final Cut Pro" tabIndex={0} aria-label="Final Cut Pro">
-                <MarkFinalCut width={20} height={20} />
+                <Duo mono={<MarkFinalCut width={20} height={20} />} color={<MarkFinalCutColor width={20} height={20} />} />
               </span>
             </TooltipGroup>
           </section>
@@ -144,16 +148,16 @@ export default function Home() {
         <section id="contact" className="section" data-reveal aria-labelledby="contact-h">
           <h2 className="h2" id="contact-h">Contact</h2>
           <TooltipGroup className="icons icons-contact">
-            <a className="icon-btn" href={`mailto:${EMAIL}`} data-tip={`Copy ${EMAIL}`} data-copy aria-label={`Copy email ${EMAIL}`}>
+            <a className="icon-btn" style={brand("#3DD68C")} href={`mailto:${EMAIL}`} data-tip={`Copy ${EMAIL}`} data-copy aria-label={`Copy email ${EMAIL}`}>
               <IconEmail width={18} height={18} />
             </a>
             <a className="icon-btn" href={socials.linkedin} target="_blank" rel="noopener noreferrer" data-tip="LinkedIn" aria-label="LinkedIn">
-              <IconLinkedIn width={18} height={18} />
+              <Duo mono={<IconLinkedIn width={18} height={18} />} color={<IconLinkedInColor width={18} height={18} />} />
             </a>
             <a className="icon-btn" href={socials.instagram} target="_blank" rel="noopener noreferrer" data-tip="Instagram" aria-label="Instagram">
-              <IconInstagram width={18} height={18} />
+              <Duo mono={<IconInstagram width={18} height={18} />} color={<IconInstagramColor width={18} height={18} />} />
             </a>
-            <a className="icon-btn" href={socials.x} target="_blank" rel="noopener noreferrer" data-tip="X" aria-label="X (Twitter)">
+            <a className="icon-btn" style={brand("#FFFFFF")} href={socials.x} target="_blank" rel="noopener noreferrer" data-tip="X" aria-label="X (Twitter)">
               <IconX width={18} height={18} />
             </a>
           </TooltipGroup>
