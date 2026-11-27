@@ -4,7 +4,6 @@ import BackToTop from "@/components/BackToTop";
 import BookCall from "@/components/BookCall";
 import Clock from "@/components/Clock";
 import CopyEmail from "@/components/CopyEmail";
-import HoverList from "@/components/HoverList";
 import Marquee from "@/components/Marquee";
 import TooltipGroup from "@/components/TooltipGroup";
 import ShinyText from "@/components/rb/ShinyText";
@@ -92,30 +91,30 @@ export default function Home() {
         {/* ——— Work ——— */}
         <section id="work" className="section" data-reveal aria-labelledby="work-h">
           <h2 className="h2" id="work-h">Selected Work</h2>
-          <HoverList label="Selected work">
+          <ul className="list" aria-label="Selected work">
             {projects.map((p) => (
               <ProjectRow key={p.slug} p={p} />
             ))}
-          </HoverList>
+          </ul>
         </section>
 
         {/* ——— Apps ——— */}
         <section id="apps" className="section" data-reveal aria-labelledby="apps-h">
           <h2 className="h2" id="apps-h">Apps &amp; Experiments</h2>
-          <HoverList label="Apps and experiments">
+          <ul className="list" aria-label="Apps and experiments">
             {apps.map((a) => (
               <AppRow key={a.name} a={a} />
             ))}
-          </HoverList>
+          </ul>
         </section>
 
         {/* ——— Film ——— */}
         <section id="film" className="section" data-reveal aria-labelledby="film-h">
           <h2 className="h2" id="film-h">Film</h2>
           <p className="body">I shoot, edit, direct and script. One reel did 500× my usual reach.</p>
-          <HoverList label="Film">
+          <ul className="list" aria-label="Film">
             <AppRow a={{ name: "@visualsby_shivam", line: "Reels, vlogs and brand films", store: "instagram", href: socials.instagram }} />
-          </HoverList>
+          </ul>
         </section>
 
         {/* ——— Services + Stack ——— */}

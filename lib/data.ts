@@ -51,17 +51,18 @@ export type App = {
   href?: string;
 };
 
+// For now each app links straight out; detail pages come later.
 export const apps: App[] = [
   { name: "Chairside", line: "Dental photos that file themselves to Drive", store: "playstore", href: "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside" },
-  { name: "Wind Chime", line: "A wind chime that lives on your desktop", store: "appstore", href: "https://apps.apple.com/in/app/windchime-widget/id6798361376" },
+  { name: "Wind Chime", line: "A wind chime that lives on your desktop", store: "appstore", href: "https://apps.apple.com/in/app/windchime-widget/id6798361376?mt=12" },
   { name: "Water Loop", line: "Ring toss, but you tilt to steer", store: "appstore", href: "https://apps.apple.com/in/app/water-ring-hoop/id6800396544" },
-  { name: "Cursor Travel", line: "How far your cursor went in real life", store: "appstore", href: "https://apps.apple.com/in/app/cursor-travel/id6807822415" },
+  { name: "Cursor Travel", line: "How far your cursor went in real life", store: "appstore", href: "https://apps.apple.com/in/app/cursor-travel/id6807822415?mt=12" },
   { name: "Pen Fight", line: "The last bench sport, on a cliff", store: "appstore", href: "https://apps.apple.com/in/app/pen-fight-ledge/id6804413432" },
   { name: "ScriptFloww", line: "A writing tool with a 7-second reset", store: "appstore", href: "https://apps.apple.com/in/app/scriptfloww/id6807385527" },
-  { name: "Commit Font", line: "Type a word, get contribution-graph art", store: "web", href: "https://shivam230.github.io/commit-art" },
-  { name: "Stamp Font", line: "Every letter, a postage stamp", store: "web" },
-  { name: "PSP Spidey", line: "A PSP 3004 turned desk buddy", store: null },
-  { name: "Clock It", line: "Work in progress", store: null },
+  { name: "Commit Font", line: "Type a word, get contribution-graph art", store: "web", href: "https://shivam230.github.io/commit-art/" },
+  { name: "Stamp Font", line: "Every letter, a postage stamp", store: "web", href: "https://shivam230.github.io/poste/" },
+  { name: "PSP Spidey", line: "A PSP 3004 turned desk buddy", store: "instagram", href: "https://www.instagram.com/reel/DbVVnLtIU-M/" },
+  { name: "Clock It", line: "Work in progress", store: "web", href: "https://clockitcounter.netlify.app" },
 ];
 
 export const services = ["Branding", "Websites", "Product design", "Apps", "Film"];

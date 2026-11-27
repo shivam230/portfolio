@@ -8,17 +8,21 @@ import {
 type Svg = ComponentType<SVGProps<SVGSVGElement> & { gid?: string }>;
 type Client =
   | { name: string; mono: Svg; color: Svg; w: number; h: number }
-  | { name: string; word: string; cls: string };
+  | { name: string; file: string; w: number; h: number };
 
 // Heights are optical, not equal: marks with a symbol sit taller than pure wordmarks.
 const clients: Client[] = [
   { name: "Asian Paints", mono: LogoAsianPaints, color: LogoAsianPaintsColor, w: 76.6, h: 20 },
-  { name: "Foyr", mono: LogoFoyr, color: LogoFoyrColor, w: 42.5, h: 20 },
+  { name: "Reckitt", file: "reckitt", w: 45.5, h: 24 },
   { name: "upGrad", mono: LogoUpGrad, color: LogoUpGradColor, w: 58.6, h: 15 },
+  { name: "Foyr", mono: LogoFoyr, color: LogoFoyrColor, w: 42.5, h: 20 },
   { name: "reql", mono: LogoReql, color: LogoReqlColor, w: 45.8, h: 16 },
-  { name: "SVD", word: "SVD", cls: "wm-svd" },
+  { name: "Studio Vitamin-D", file: "svd", w: 99.2, h: 17 },
+  { name: "Money Lancer", file: "moneylancer", w: 97.1, h: 15 },
   { name: "FPX Solutions", mono: LogoFpx, color: LogoFpxColor, w: 44.3, h: 14 },
-  { name: "Money Lancer", word: "Money Lancer", cls: "wm-ml" },
+  { name: "Talkies", file: "talkies", w: 45.8, h: 22 },
+  { name: "Go Seeds", file: "goseeds", w: 69.2, h: 22 },
+  { name: "Vanguard Energy", file: "vanguard", w: 85.7, h: 24 },
 ];
 
 // Each logo stacks a mono and a brand-colour layer; CSS cross-fades them on hover.
@@ -26,8 +30,15 @@ const logos: LogoItem[] = clients.map((c) => ({
   title: c.name,
   ariaLabel: c.name,
   node:
-    "word" in c ? (
-      <span className={`wordmark ${c.cls}`}>{c.word}</span>
+    "file" in c ? (
+      // Larger traced marks load as cached files instead of inline paths, so
+      // the repeated loop copies don't bloat the page.
+      <span className="logo">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="logo-mono" src={`/logos/${c.file}-mono.svg`} alt="" style={{ width: c.w, height: c.h }} decoding="async" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="logo-color" src={`/logos/${c.file}.svg`} alt="" aria-hidden="true" style={{ width: c.w, height: c.h }} decoding="async" />
+      </span>
     ) : (
       <span className="logo">
         <span className="logo-mono">
