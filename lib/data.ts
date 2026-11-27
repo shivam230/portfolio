@@ -1,0 +1,73 @@
+export const EMAIL = "contact@studio4by5.com";
+// Swap for a Cal.com / Calendly link when you have one.
+export const BOOK_URL = `mailto:${EMAIL}?subject=${encodeURIComponent("Let's talk")}`;
+
+export type Project = {
+  slug: string;
+  name: string;
+  services: string[];
+  year: string;
+  summary: string;
+  link?: { label: string; href: string };
+};
+
+export const projects: Project[] = [
+  {
+    slug: "reql",
+    name: "reql",
+    services: ["Branding", "Website", "Product design"],
+    year: "2026",
+    summary:
+      "A new identity, website and product UI for an AI regulatory-intelligence platform for Indian financial institutions. A CredAble company.",
+    link: { label: "reql.ai", href: "https://reql.ai" },
+  },
+  {
+    slug: "foyr-manage",
+    name: "Foyr Manage",
+    services: ["Website"],
+    year: "2026",
+    summary: "Launch site for Foyr's agentic project management platform for interior designers.",
+    link: { label: "foyr.com", href: "https://foyr.com" },
+  },
+  {
+    slug: "chairside",
+    name: "Chairside",
+    services: ["Product design", "Android", "Build"],
+    year: "2026",
+    summary: "My own app. Dental case photos that file themselves to Google Drive, so the phone gallery stays clean.",
+    link: {
+      label: "Google Play",
+      href: "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside",
+    },
+  },
+];
+
+export type Store = "appstore" | "web" | "instagram" | null;
+
+export type App = {
+  name: string;
+  line: string;
+  store: Store;
+  href?: string;
+};
+
+export const apps: App[] = [
+  { name: "Wind Chime", line: "A wind chime that lives on your desktop", store: "appstore", href: "https://apps.apple.com/in/app/windchime-widget/id6798361376" },
+  { name: "Water Loop", line: "Ring toss, but you tilt to steer", store: "appstore", href: "https://apps.apple.com/in/app/water-ring-hoop/id6800396544" },
+  { name: "Cursor Travel", line: "How far your cursor went in real life", store: "appstore", href: "https://apps.apple.com/in/app/cursor-travel/id6807822415" },
+  { name: "Pen Fight", line: "The last bench sport, on a cliff", store: "appstore", href: "https://apps.apple.com/in/app/pen-fight-ledge/id6804413432" },
+  { name: "ScriptFloww", line: "A writing tool with a 7-second reset", store: "appstore", href: "https://apps.apple.com/in/app/scriptfloww/id6807385527" },
+  { name: "Commit Font", line: "Type a word, get contribution-graph art", store: "web", href: "https://shivam230.github.io/commit-art" },
+  { name: "Stamp Font", line: "Every letter, a postage stamp", store: "web" },
+  { name: "PSP Spidey", line: "A PSP 3004 turned desk buddy", store: null },
+  { name: "Clock It", line: "Work in progress", store: null },
+];
+
+export const services = ["Branding", "Websites", "Product design", "Apps", "Film"];
+
+export const socials = {
+  linkedin: "https://www.linkedin.com/in/shivam-itankar-40576218b",
+  instagram: "https://www.instagram.com/visualsby_shivam/",
+  x: "https://x.com/ShivamItankar02",
+  studio: "https://www.studio4by5.com",
+};

@@ -1,0 +1,61 @@
+import type { CSSProperties } from "react";
+import type { App, Project } from "@/lib/data";
+import { MarkAppStore, IconInstagram } from "./brand";
+import { ArrowRight, ArrowUpRight, Globe } from "./icons";
+
+export function ProjectRow({ p }: { p: Project }) {
+  return (
+    <li data-row>
+      <a className="row" href={`/work/${p.slug}`}>
+        <span className="row-name">{p.name}</span>
+        <span className="pills" aria-hidden="true">
+          {p.services.map((s, i) => (
+            <span className="pill" key={s} style={{ "--i": i } as CSSProperties}>
+              {s}
+            </span>
+          ))}
+        </span>
+        <span className="row-fill" />
+        <span className="row-year">{p.year}</span>
+        <ArrowRight className="row-arrow" width={16} height={16} />
+        <span className="sr-only">: {p.services.join(", ")}</span>
+      </a>
+    </li>
+  );
+}
+
+const storeLabel = { appstore: "App Store", web: "Web", instagram: "Instagram" } as const;
+
+function StoreMark({ store }: { store: App["store"] }) {
+  if (!store) return null;
+  return (
+    <span className="row-mark" title={storeLabel[store]}>
+      {store === "appstore" && <MarkAppStore width={16} height={16} />}
+      {store === "web" && <Globe width={16} height={16} />}
+      {store === "instagram" && <IconInstagram width={15} height={15} />}
+      <span className="sr-only">{storeLabel[store]}</span>
+    </span>
+  );
+}
+
+export function AppRow({ a }: { a: App }) {
+  const inner = (
+    <>
+      <span className="row-name">{a.name}</span>
+      <span className="row-line">{a.line}</span>
+      <StoreMark store={a.store} />
+      {a.href && <ArrowUpRight className="row-arrow row-arrow-up" width={16} height={16} />}
+    </>
+  );
+  return (
+    <li data-row>
+      {a.href ? (
+        <a className="row row-app" href={a.href} target="_blank" rel="noopener noreferrer">
+          {inner}
+        </a>
+      ) : (
+        <div className="row row-app is-static">{inner}</div>
+      )}
+    </li>
+  );
+}
