@@ -77,6 +77,10 @@ html.crown-mode .gradual-blur {
 .cr-nav-item[aria-current="true"] {
   color: var(--text-1);
 }
+/* Cursor over the nav: it scrolls on its own there, so it lifts a little */
+.cr-stage[data-navzone] .cr-nav-item:not([aria-current]) {
+  color: var(--text-2);
+}
 
 /* ——— List wheels ——— */
 .cr-item {

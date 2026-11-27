@@ -137,7 +137,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     extra: sections.map(() => 0), // room under the active row on phones, where its details wrap
     pull: 0, // -1…1, resistance at a list's end (shown, eased)
     pullTarget: 0,
-    pullTouch: false, // during a drag the list itself overshoots, so only the nav takes the pull
+    navOnly: false, // the pull shows on the nav only (touch drags overshoot the list themselves; nav scrolling leaves the list alone)
     drag: -1,
     raf: 0,
     last: 0,
@@ -160,7 +160,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     }
     const cur = secRef.current;
     itemEls.current.forEach((els, s) => {
-      const p = A.pos[s] + A.exit[s] + (s === cur && !A.pullTouch ? PULL_LIST * A.pull : 0);
+      const p = A.pos[s] + A.exit[s] + (s === cur && !A.navOnly ? PULL_LIST * A.pull : 0);
       els.forEach((el, i) => {
         if (!el) return;
         const k = i - p;
@@ -228,7 +228,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   );
 
   const goSection = useCallback(
-    (i: number, land: "start" | "end" | "keep" = "start") => {
+    (i: number, land: "start" | "end" | "keep" = "start", sound: "section" | "tick" = "section") => {
       const cur = secRef.current;
       if (i < 0 || i >= N || i === cur) return false;
       const d = i > cur ? 1 : -1;
@@ -238,11 +238,11 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       // One continuous motion: whatever pull or drag overshoot is showing is
       // folded into the nav and the leaving list, which keep turning the same way.
       A.navPos += PULL_NAV * A.pull;
-      A.exit[cur] += (A.pullTouch ? 0 : PULL_LIST * A.pull) + (A.pos[cur] - A.target[cur]);
+      A.exit[cur] += (A.navOnly ? 0 : PULL_LIST * A.pull) + (A.pos[cur] - A.target[cur]);
       A.pos[cur] = A.target[cur];
       A.exitTarget[cur] = r ? 0 : d * EXIT_SPIN;
       A.pull = A.pullTarget = 0;
-      A.pullTouch = false;
+      A.navOnly = false;
       gate.current.pull = 0;
       // The arriving list turns its last stretch into place.
       const idx = n === 0 ? 0 : land === "end" ? n - 1 : land === "keep" ? A.target[i] : 0;
@@ -256,7 +256,8 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       setTurned(true);
       gate.current.needGap = true;
       gate.current.changedAt = performance.now();
-      play("section", d);
+      if (sound === "tick") play("tick");
+      else play("section", d);
       kick();
       return true;
     },
@@ -369,13 +370,47 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       // Trackpad momentum shows up as steadily shrinking deltas.
       const coasting = mag < G.ema * 0.97;
       G.ema = G.ema * 0.7 + mag * 0.3;
-      if (G.needGap) {
-        if (gap > 160 || now - G.changedAt > 1100) G.needGap = false;
-        else return; // swallow the rest of the gesture that changed section
-      }
-      const dir = dy > 0 ? 1 : -1;
       const s = secRef.current;
       const n = counts[s];
+
+      // Cursor over the nav: the nav is a wheel too. Each notch turns it one
+      // section and the content follows, remembering the row you were on.
+      const M = metrics.current;
+      if (M && !M.mobile && e.clientX < M.listAx - 60) {
+        G.needGap = false;
+        G.pull = 0;
+        G.acc += dy;
+        const notch = mag >= 50 && gap > 35;
+        if (!notch && now < G.lockUntil) return;
+        if (notch || Math.abs(G.acc) >= 40) {
+          const d = G.acc > 0 ? 1 : -1;
+          G.acc = 0;
+          G.lockUntil = now + 110;
+          G.turned = true; // leftover momentum won't push through a list end if the cursor drifts right
+          if (!goSection(s + d, "keep", "tick")) {
+            // Intro or Contact: a small give and a knock.
+            if (!G.bumped) {
+              play("bump");
+              G.bumped = true;
+            }
+            A.navOnly = true;
+            A.pullTarget = reduce.current ? 0 : d * 0.3;
+            G.pullAt = now;
+            kick();
+          }
+          G.needGap = false; // the nav keeps turning with the gesture
+        }
+        return;
+      }
+
+      if (G.needGap) {
+        // After a crossing, trackpad momentum is swallowed until the gesture ends.
+        // A mouse roll just pauses a beat on arrival, then keeps turning.
+        const settled = mag >= 50 && gap > 35 ? now - G.changedAt > 280 : now - G.changedAt > 1100;
+        if (gap > 160 || settled) G.needGap = false;
+        else return;
+      }
+      const dir = dy > 0 ? 1 : -1;
       const t = A.target[s];
       const atEnd = n === 0 || (dir > 0 ? t >= n - 1 : t <= 0);
 
@@ -418,7 +453,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
         play("bump");
         G.bumped = true;
       }
-      A.pullTouch = false;
+      A.navOnly = false;
       A.pullTarget = reduce.current ? 0 : clamp(G.pull / need, -1, 1);
       if (exists && Math.abs(G.pull) >= need) goSection(next, dir > 0 ? "start" : "end");
       kick();
@@ -427,6 +462,30 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     return () => window.removeEventListener("wheel", onWheel);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [N, goSection, setActive, kick]);
+
+  // While the cursor is over the nav, brighten it a touch: it scrolls on its own there.
+  useEffect(() => {
+    let on = false;
+    const onMove = (e: PointerEvent) => {
+      const M = metrics.current;
+      const over = !!M && !M.mobile && e.pointerType === "mouse" && e.clientX < M.listAx - 60;
+      if (over !== on) {
+        on = over;
+        if (over) stage.current?.setAttribute("data-navzone", "");
+        else stage.current?.removeAttribute("data-navzone");
+      }
+    };
+    const onLeave = () => {
+      on = false;
+      stage.current?.removeAttribute("data-navzone");
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
 
   // Keys: ↓/↑ turn a notch, Page keys and Space jump sections, Enter opens the active row.
   useEffect(() => {
@@ -506,7 +565,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       const A = anim.current;
       const n = counts[s0];
       const M = metrics.current!;
-      A.pullTouch = true;
+      A.navOnly = true;
       if (!n) {
         // Intro: the nav leans toward the next screen as you drag.
         const f = clamp(-dy / 140, -1, 1);
