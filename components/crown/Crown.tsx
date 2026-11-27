@@ -8,7 +8,7 @@ import {
   MarkAppStore, MarkAppStoreColor, MarkClaude, MarkFigma, MarkFigmaColor,
   MarkFinalCut, MarkFinalCutColor, MarkGooglePlay, MarkGooglePlayColor,
 } from "@/components/brand";
-import { loadSfxPref, play, setSfxEnabled, sfxReady, unlockSfx } from "@/lib/sfx";
+import { installSfxUnlock, loadSfxPref, play, setSfxEnabled, sfxState, subscribeSfx, unlockSfx, type SfxState } from "@/lib/sfx";
 
 export type CrownMark =
   | "appstore" | "playstore" | "web" | "instagram"
@@ -119,7 +119,8 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   const [act, setAct] = useState<number[]>(() => sections.map(() => 0));
   const [ready, setReady] = useState(false);
   const [turned, setTurned] = useState(false);
-  const [sound, setSound] = useState(true);
+  const [sound, setSound] = useState<SfxState>("armed");
+  const soundIntent = useRef<boolean | null>(null);
 
   const stage = useRef<HTMLDivElement>(null);
   const navEls = useRef<(HTMLButtonElement | null)[]>([]);
@@ -322,27 +323,28 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     if (f instanceof HTMLElement && f.classList.contains("cr-item") && el && f !== el) el.focus({ preventScroll: true });
   }, [sec, act, paint]);
 
-  // Sound: on by default (remembered), but browsers only allow audio after a click, tap or key.
+  // Sound: on by default for every visit. It wakes on the first click, tap or key
+  // anywhere; until then the switch says so instead of claiming to be on.
   useEffect(() => {
-    const pref = loadSfxPref();
-    setSfxEnabled(pref);
-    setSound(pref);
-    const unlock = () => {
-      if (loadSfxPref()) unlockSfx();
+    setSfxEnabled(loadSfxPref());
+    const off = subscribeSfx(() => setSound(sfxState()));
+    setSound(sfxState());
+    const uninstall = installSfxUnlock();
+    return () => {
+      off();
+      uninstall();
     };
-    const evs = ["pointerdown", "keydown", "touchend"] as const;
-    evs.forEach((e) => window.addEventListener(e, unlock, { passive: true }));
-    return () => evs.forEach((e) => window.removeEventListener(e, unlock));
   }, []);
 
+  // The press itself wakes audio, which can flip the label before the click lands,
+  // so decide from what the switch showed when it was pressed.
   const toggleSound = () => {
-    // "On" but not yet allowed to play counts as off for the click: this click turns it on.
-    const on = !(sound && sfxReady());
-    setSfxEnabled(on);
-    setSound(on);
-    if (on) {
+    const turnOn = soundIntent.current ?? sound !== "on";
+    soundIntent.current = null;
+    setSfxEnabled(turnOn);
+    if (turnOn) {
       unlockSfx();
-      setTimeout(() => play("toggle"), 30); // let the audio context start first
+      play("toggle");
     }
   };
 
@@ -666,17 +668,28 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       <button
         type="button"
         className="cr-sound"
-        aria-pressed={sound}
+        aria-pressed={sound === "on"}
+        data-state={sound}
+        onPointerDown={() => {
+          soundIntent.current = sound !== "on";
+        }}
         onClick={toggleSound}
-        title={sound ? "Turn sound off" : "Turn sound on"}
+        title={sound === "on" ? "Turn sound off" : "Turn sound on"}
       >
-        <span className="cr-bars" data-on={sound || undefined} aria-hidden="true">
+        <span className="cr-bars" aria-hidden="true">
           <i />
           <i />
           <i />
           <i />
         </span>
-        Sound {sound ? "on" : "off"}
+        {sound === "armed" ? (
+          <>
+            <span className="cr-sound-desk">Click for sound</span>
+            <span className="cr-sound-touch">Tap for sound</span>
+          </>
+        ) : (
+          `Sound ${sound}`
+        )}
       </button>
 
       {sections.map((s, si) => {

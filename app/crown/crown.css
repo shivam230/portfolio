@@ -299,20 +299,66 @@ span.cr-item[data-active] {
   background: currentColor;
   transition: height 240ms var(--ease-out);
 }
-.cr-bars[data-on] i:nth-child(1) {
+/* On: bars stand. Armed (waiting for the first click): they breathe. Off: flat. */
+.cr-sound[data-state="on"] .cr-bars i:nth-child(1),
+.cr-sound[data-state="armed"] .cr-bars i:nth-child(1) {
   height: 5px;
 }
-.cr-bars[data-on] i:nth-child(2) {
+.cr-sound[data-state="on"] .cr-bars i:nth-child(2),
+.cr-sound[data-state="armed"] .cr-bars i:nth-child(2) {
   height: 9px;
   transition-delay: 30ms;
 }
-.cr-bars[data-on] i:nth-child(3) {
+.cr-sound[data-state="on"] .cr-bars i:nth-child(3),
+.cr-sound[data-state="armed"] .cr-bars i:nth-child(3) {
   height: 6px;
   transition-delay: 60ms;
 }
-.cr-bars[data-on] i:nth-child(4) {
+.cr-sound[data-state="on"] .cr-bars i:nth-child(4),
+.cr-sound[data-state="armed"] .cr-bars i:nth-child(4) {
   height: 10px;
   transition-delay: 90ms;
+}
+.cr-sound[data-state="armed"] .cr-bars i {
+  transform-origin: bottom;
+  animation: cr-breathe 1.6s ease-in-out infinite;
+}
+.cr-sound[data-state="armed"] .cr-bars i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.cr-sound[data-state="armed"] .cr-bars i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.cr-sound[data-state="armed"] .cr-bars i:nth-child(4) {
+  animation-delay: 0.6s;
+}
+@keyframes cr-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+.cr-sound[data-state="armed"] {
+  color: var(--text-2);
+}
+.cr-sound-touch {
+  display: none;
+}
+@media (hover: none) {
+  .cr-sound-desk {
+    display: none;
+  }
+  .cr-sound-touch {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-sound[data-state="armed"] .cr-bars i {
+    animation: none;
+  }
 }
 
 /* ——— Phones: no nav wheel; the section name sits up top, details wrap under the name ——— */
