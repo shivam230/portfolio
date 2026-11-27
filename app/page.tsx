@@ -7,6 +7,7 @@ import CopyEmail from "@/components/CopyEmail";
 import HoverList from "@/components/HoverList";
 import Marquee from "@/components/Marquee";
 import TooltipGroup from "@/components/TooltipGroup";
+import ShinyText from "@/components/rb/ShinyText";
 import { AppRow, ProjectRow } from "@/components/Rows";
 import {
   IconEmail, IconInstagram, IconLinkedIn, IconX, MarkClaude, MarkFigma, MarkFinalCut,
@@ -51,7 +52,10 @@ export default function Home() {
             <p className="now enter" style={d(80)}>
               <span className="live" aria-hidden="true" />
               <span>
-                Now designing the <span className="now-em">reql platform</span>
+                Now designing the{" "}
+                <ShinyText className="now-em" color="#A0A0A6" shineColor="#FFFFFF" speed={2.4} delay={3.2} shineWidth={34} softness={0.9}>
+                  reql platform
+                </ShinyText>
               </span>
             </p>
             <h1 className="h1" aria-label={`${line1} ${line2}`}>

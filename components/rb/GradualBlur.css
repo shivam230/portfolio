@@ -1,0 +1,4 @@
+/* From React Bits (https://reactbits.dev) by David Haz. MIT + Commons Clause. */
+.gradual-blur {
+  pointer-events: none;
+}

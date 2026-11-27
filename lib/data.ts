@@ -42,7 +42,7 @@ export const projects: Project[] = [
   },
 ];
 
-export type Store = "appstore" | "web" | "instagram" | null;
+export type Store = "appstore" | "playstore" | "web" | "instagram" | null;
 
 export type App = {
   name: string;
@@ -52,6 +52,7 @@ export type App = {
 };
 
 export const apps: App[] = [
+  { name: "Chairside", line: "Dental photos that file themselves to Drive", store: "playstore", href: "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside" },
   { name: "Wind Chime", line: "A wind chime that lives on your desktop", store: "appstore", href: "https://apps.apple.com/in/app/windchime-widget/id6798361376" },
   { name: "Water Loop", line: "Ring toss, but you tilt to steer", store: "appstore", href: "https://apps.apple.com/in/app/water-ring-hoop/id6800396544" },
   { name: "Cursor Travel", line: "How far your cursor went in real life", store: "appstore", href: "https://apps.apple.com/in/app/cursor-travel/id6807822415" },

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { App, Project } from "@/lib/data";
-import { MarkAppStore, IconInstagram } from "./brand";
+import { MarkAppStore, MarkGooglePlay, IconInstagram } from "./brand";
 import { ArrowRight, ArrowUpRight, Globe } from "./icons";
 
 export function ProjectRow({ p }: { p: Project }) {
@@ -24,13 +24,14 @@ export function ProjectRow({ p }: { p: Project }) {
   );
 }
 
-const storeLabel = { appstore: "App Store", web: "Web", instagram: "Instagram" } as const;
+const storeLabel = { appstore: "App Store", playstore: "Google Play", web: "Web", instagram: "Instagram" } as const;
 
 function StoreMark({ store }: { store: App["store"] }) {
   if (!store) return null;
   return (
     <span className="row-mark" title={storeLabel[store]}>
       {store === "appstore" && <MarkAppStore width={16} height={16} />}
+      {store === "playstore" && <MarkGooglePlay width={14} height={14} />}
       {store === "web" && <Globe width={16} height={16} />}
       {store === "instagram" && <IconInstagram width={15} height={15} />}
       <span className="sr-only">{storeLabel[store]}</span>

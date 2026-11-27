@@ -419,7 +419,8 @@ html.js [data-reveal][data-in="true"] {
 }
 
 /* ————————————————————————————————————————————————
-   Trusted by: CSS marquee (compositor-only), mono → brand colour on hover
+   Trusted by: React Bits LogoLoop. Never pauses; drag to fling, scroll to
+   speed it up. Each logo cross-fades mono → brand colour on hover.
    ———————————————————————————————————————————————— */
 .trusted {
   display: flex;
@@ -429,32 +430,32 @@ html.js [data-reveal][data-in="true"] {
 .trusted-label {
   color: var(--text-1);
 }
-.marquee {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 56px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 56px), transparent 100%);
+/* Centre every logo on the strip's midline. LogoLoop sets items on a text
+   baseline, which drops caps-only wordmarks (SVD) below the SVG marks. */
+/* LogoLoop pads the strip for its 1.2× lift; the 36px rows already leave
+   room for our 1.08×, so drop the padding and keep the Figma spacing. */
+.marquee.logoloop {
+  padding-top: 0;
+  padding-bottom: 0;
 }
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 34s linear infinite;
-}
-.marquee-set {
+.marquee .logoloop__item {
   display: flex;
   align-items: center;
-  gap: 44px;
-  padding-right: 44px;
   height: 36px;
 }
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
+.marquee .logoloop__content {
+  display: flex;
+}
+.marquee .logoloop__node {
+  transition: transform 320ms var(--ease-out);
+}
+/* LogoLoop's default lift is 1.2×; a quieter 1.08× suits the strip */
+.marquee.logoloop--scale-hover .logoloop__item:hover .logoloop__node {
+  transform: scale(1.08);
 }
 .logo {
   display: grid;
   align-items: center;
-  flex: none;
 }
 .logo > * {
   grid-area: 1 / 1;
@@ -489,21 +490,24 @@ html.js [data-reveal][data-in="true"] {
   letter-spacing: -0.02em;
 }
 @media (hover: hover) and (pointer: fine) {
-  .marquee:hover .marquee-track {
-    animation-play-state: paused;
-  }
-  .logo:hover .logo-mono {
+  .logoloop__item:hover .logo-mono {
     opacity: 0;
   }
-  .logo:hover .logo-color,
-  .logo:hover .wordmark {
+  .logoloop__item:hover .logo-color,
+  .logoloop__item:hover .wordmark {
     opacity: 1;
   }
 }
-.logo:active .logo-mono {
+@media (hover: none), (pointer: coarse) {
+  .marquee.logoloop--scale-hover .logoloop__item:hover .logoloop__node {
+    transform: none;
+  }
+}
+.logoloop__item:active .logo-mono {
   opacity: 0;
 }
-.logo:active .logo-color {
+.logoloop__item:active .logo-color,
+.logoloop__item:active .wordmark {
   opacity: 1;
 }
 @media (max-width: 639px) {
@@ -511,9 +515,8 @@ html.js [data-reveal][data-in="true"] {
     font-size: 15px;
     line-height: 24px;
   }
-  .marquee-set {
-    gap: 32px;
-    padding-right: 32px;
+  .marquee {
+    --logoloop-gap: 32px !important;
   }
 }
 
@@ -687,12 +690,19 @@ a.row:active {
 .row-fill {
   flex: 1;
 }
+/* Arrows stay hidden until the row is hovered, then slide in a beat after the
+   pills and year. They leave quickly, with no delay. */
 .row-arrow {
   flex: none;
-  color: var(--text-3);
+  color: var(--text-2);
+  opacity: 0;
+  transform: translateX(-6px);
   transition:
-    color 150ms ease,
-    transform 200ms var(--ease-out);
+    opacity 120ms ease,
+    transform 160ms var(--ease-out);
+}
+.row-arrow-up {
+  transform: translate(-4px, 4px);
 }
 
 /* Project row extras */
@@ -767,10 +777,10 @@ a.row:active {
   }
   .row:hover .row-arrow {
     color: var(--text-1);
-    transform: translateX(2px);
-  }
-  .row:hover .row-arrow-up {
-    transform: translate(2px, -2px);
+    opacity: 1;
+    transform: none;
+    transition-duration: 200ms, 260ms;
+    transition-delay: 90ms;
   }
   .row:hover .row-line {
     clip-path: inset(0 0 0 0);
@@ -790,7 +800,8 @@ a.row:active {
 }
 .row:focus-visible .pill,
 .row:focus-visible .row-year,
-.row:focus-visible .row-mark {
+.row:focus-visible .row-mark,
+.row:focus-visible .row-arrow {
   opacity: 1;
   transform: none;
 }
@@ -811,6 +822,11 @@ a.row:active {
   }
   .row-app .row-name {
     flex: 1;
+  }
+  /* No hover on touch, so arrows never show; take them out of the flow so
+     the store marks line up on the right edge */
+  .row-arrow {
+    display: none;
   }
 }
 @media (max-width: 520px) {
@@ -1052,16 +1068,6 @@ a.row:active {
   .colon {
     animation: none;
   }
-  .marquee {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .marquee-track {
-    animation: none;
-  }
-  .marquee-set[aria-hidden] {
-    display: none;
-  }
   html.js [data-reveal] {
     transform: none;
   }
@@ -1079,4 +1085,10 @@ a.row:active {
   .magnet-inner {
     transform: none;
   }
+}
+
+/* Border Beam wrapper around "Copy email": keep it inline in the CTA row */
+.beam {
+  display: inline-flex;
+  border-radius: 999px;
 }

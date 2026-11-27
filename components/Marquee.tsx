@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
+import LogoLoop, { type LogoItem } from "./rb/LogoLoop";
 import {
   LogoAsianPaints, LogoAsianPaintsColor, LogoFoyr, LogoFoyrColor, LogoUpGrad, LogoUpGradColor,
   LogoReql, LogoReqlColor, LogoFpx, LogoFpxColor,
@@ -20,38 +21,44 @@ const clients: Client[] = [
   { name: "Money Lancer", word: "Money Lancer", cls: "wm-ml" },
 ];
 
+// Each logo stacks a mono and a brand-colour layer; CSS cross-fades them on hover.
+const logos: LogoItem[] = clients.map((c) => ({
+  title: c.name,
+  ariaLabel: c.name,
+  node:
+    "word" in c ? (
+      <span className={`wordmark ${c.cls}`}>{c.word}</span>
+    ) : (
+      <span className="logo">
+        <span className="logo-mono">
+          <c.mono width={c.w} height={c.h} />
+        </span>
+        <span className="logo-color" aria-hidden="true">
+          <c.color width={c.w} height={c.h} gid="apg" />
+        </span>
+      </span>
+    ),
+}));
+
 /**
- * CSS-only loop (compositor-driven, keeps running while JS is busy).
- * Two identical sets slide by -50%; the second is hidden from assistive tech.
- * Each logo stacks a mono and a brand-colour layer and cross-fades on hover.
+ * React Bits LogoLoop: rAF-driven, never pauses on hover, can be flung with
+ * a drag (or swiped on touch) and picks up speed while the page scrolls.
  */
 export default function Marquee() {
   return (
-    <div className="marquee" role="region" aria-label="Clients">
-      <div className="marquee-track">
-        {[0, 1].map((set) => (
-          <ul className="marquee-set" key={set} aria-hidden={set === 1 ? true : undefined}>
-            {clients.map((c) => (
-              <li className="logo" key={c.name} title={c.name}>
-                {"word" in c ? (
-                  <span className={`wordmark ${c.cls}`} aria-label={set === 0 ? c.name : undefined}>
-                    {c.word}
-                  </span>
-                ) : (
-                  <>
-                    <span className="logo-mono" role="img" aria-label={set === 0 ? c.name : undefined}>
-                      <c.mono width={c.w} height={c.h} />
-                    </span>
-                    <span className="logo-color" aria-hidden="true">
-                      <c.color width={c.w} height={c.h} gid={`apg-${set}`} />
-                    </span>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
-    </div>
+    <LogoLoop
+      className="marquee"
+      logos={logos}
+      speed={26}
+      gap={44}
+      logoHeight={20}
+      pauseOnHover={false}
+      scaleOnHover
+      fadeOut
+      fadeOutWidth={0.1}
+      scrollBoost={0.18}
+      intro={false}
+      ariaLabel="Clients"
+    />
   );
 }
