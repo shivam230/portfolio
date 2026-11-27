@@ -175,25 +175,23 @@ span.cr-item[data-active] {
   pointer-events: none; /* only its rows, intro and footer take clicks, so the nav stays reachable */
   opacity: 0;
   visibility: hidden;
-  filter: blur(6px);
+  /* No blur here: it re-renders the whole screen every frame, and the turning wheels already carry the motion */
   transition:
     opacity 320ms ease,
     transform 520ms var(--ease-out),
-    filter 360ms ease,
     visibility 0s linear 520ms;
 }
 .cr-sec[data-state="before"] {
-  transform: translateY(-28px);
+  transform: translateY(-16px);
 }
 .cr-sec[data-state="after"] {
-  transform: translateY(28px);
+  transform: translateY(16px);
 }
 .cr-sec[data-state="active"] {
   opacity: 1;
   visibility: visible;
-  filter: none;
   transform: none;
-  transition-delay: 80ms, 80ms, 80ms, 0s;
+  transition-delay: 80ms, 80ms, 0s;
 }
 
 .cr-intro,
@@ -248,6 +246,71 @@ span.cr-item[data-active] {
   display: none;
 }
 
+/* Sound switch, top right. Bars stand up when sound is on. */
+.cr-sound {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px -10px;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+.cr-sound:active {
+  transform: scale(0.97);
+}
+.cr-sound:focus-visible {
+  outline: 2px solid var(--text-2);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cr-sound:hover {
+    color: var(--text-2);
+  }
+}
+.cr-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+.cr-bars i {
+  width: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: height 240ms var(--ease-out);
+}
+.cr-bars[data-on] i:nth-child(1) {
+  height: 5px;
+}
+.cr-bars[data-on] i:nth-child(2) {
+  height: 9px;
+  transition-delay: 30ms;
+}
+.cr-bars[data-on] i:nth-child(3) {
+  height: 6px;
+  transition-delay: 60ms;
+}
+.cr-bars[data-on] i:nth-child(4) {
+  height: 10px;
+  transition-delay: 90ms;
+}
+
 /* ——— Phones: no nav wheel; the section name sits up top, details wrap under the name ——— */
 @media (max-width: 719px) {
   .cr-nav {
@@ -283,13 +346,16 @@ span.cr-item[data-active] {
   .cr-foot {
     bottom: 32px;
   }
+  .cr-sound {
+    top: 32px;
+    right: 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cr-sec,
   .cr-sec[data-state] {
     transform: none;
-    filter: none;
     transition:
       opacity 200ms ease,
       visibility 0s linear 200ms;

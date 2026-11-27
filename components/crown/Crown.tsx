@@ -8,6 +8,7 @@ import {
   MarkAppStore, MarkAppStoreColor, MarkClaude, MarkFigma, MarkFigmaColor,
   MarkFinalCut, MarkFinalCutColor, MarkGooglePlay, MarkGooglePlayColor,
 } from "@/components/brand";
+import { loadSfxPref, play, setSfxEnabled, sfxReady, unlockSfx } from "@/lib/sfx";
 
 export type CrownMark =
   | "appstore" | "playstore" | "web" | "instagram"
@@ -37,23 +38,34 @@ const NAV_STEP = (16 * Math.PI) / 180;
 const NAV_FADE = [1, 1, 0.5, 0.25, 0.12, 0.05, 0];
 const LIST_FADE = [1, 0.5, 0.25, 0.12, 0.05, 0];
 
+/*
+ * Crossing sections. Past the end of a list the crown meets resistance: the
+ * list stretches a little past its last row and the nav starts turning toward
+ * the next section. Keep going (PULL px of scroll) and it carries through;
+ * let go and it springs back.
+ */
+const PULL = 100;
+const PULL_LIST = 0.45; // how far past its end the list stretches at full pull, in rows
+const PULL_NAV = 0.35; // how far the nav turns toward the next section at full pull
+const EXIT_SPIN = 1.6; // rows the outgoing list keeps turning as it leaves
+const ENTRY_SPIN = 1.2; // rows the arriving list turns into place
+
 const fade = (stops: number[], d: number) => {
   const i = Math.floor(d);
   if (i >= stops.length - 1) return 0;
   return stops[i] + (stops[i + 1] - stops[i]) * (d - i);
 };
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-type Metrics = { vh: number; cy: number; navAx: number; listAx: number; r: number; spacing: number; mobile: boolean };
+type Metrics = { cy: number; navAx: number; listAx: number; r: number; spacing: number; mobile: boolean };
 
 function measure(): Metrics {
   const vw = window.innerWidth;
-  const vh = window.innerHeight;
   const mobile = vw < 720;
   // On phones the wheel is indented from the 20px margin so its tilted rows stay on screen.
   const listAx = mobile ? 56 : Math.max(280, (vw - 480) / 2);
   return {
-    vh,
-    cy: vh / 2,
+    cy: window.innerHeight / 2,
     navAx: Math.max(110, listAx - 180),
     listAx,
     r: mobile ? 320 : 300,
@@ -107,6 +119,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   const [act, setAct] = useState<number[]>(() => sections.map(() => 0));
   const [ready, setReady] = useState(false);
   const [turned, setTurned] = useState(false);
+  const [sound, setSound] = useState(true);
 
   const stage = useRef<HTMLDivElement>(null);
   const navEls = useRef<(HTMLButtonElement | null)[]>([]);
@@ -119,25 +132,35 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     navTarget: 0,
     pos: sections.map(() => 0),
     target: sections.map(() => 0),
-    extra: sections.map(() => 0), // room under the active row on mobile, where its details wrap below
+    exit: sections.map(() => 0), // extra turn on a list that is leaving
+    exitTarget: sections.map(() => 0),
+    extra: sections.map(() => 0), // room under the active row on phones, where its details wrap
+    pull: 0, // -1…1, resistance at a list's end (shown, eased)
+    pullTarget: 0,
+    pullTouch: false, // during a drag the list itself overshoots, so only the nav takes the pull
     drag: -1,
     raf: 0,
     last: 0,
   });
+  // Wheel bookkeeping. `turned`: this gesture already turned rows, so a spin
+  // that runs into the end stops there instead of flying into the next section.
+  const gate = useRef({ needGap: false, changedAt: 0, last: 0, acc: 0, lockUntil: 0, turned: false, ema: 0, pull: 0, pullAt: 0, bumped: false });
 
   const paint = useCallback(() => {
     const M = metrics.current;
     if (!M) return;
     const A = anim.current;
     if (!M.mobile) {
+      const nav = A.navPos + PULL_NAV * A.pull;
       navEls.current.forEach((el, i) => {
         if (!el) return;
-        const k = i - A.navPos;
+        const k = i - nav;
         put(el, M.navAx, M.cy, NAV_R, k * NAV_STEP, fade(NAV_FADE, Math.abs(k)));
       });
     }
+    const cur = secRef.current;
     itemEls.current.forEach((els, s) => {
-      const p = A.pos[s];
+      const p = A.pos[s] + A.exit[s] + (s === cur && !A.pullTouch ? PULL_LIST * A.pull : 0);
       els.forEach((el, i) => {
         if (!el) return;
         const k = i - p;
@@ -150,29 +173,33 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   const tick = useCallback(
     (t: number) => {
       const A = anim.current;
+      const G = gate.current;
       const dt = A.last ? Math.min(0.05, (t - A.last) / 1000) : 1 / 60;
       A.last = t;
+      const r = reduce.current;
       // Exponential approach: a crown detent settles in ~250ms, the nav a touch slower.
-      const kl = reduce.current ? 1 : 1 - Math.exp(-dt / 0.085);
-      const kn = reduce.current ? 1 : 1 - Math.exp(-dt / 0.11);
+      const kl = r ? 1 : 1 - Math.exp(-dt / 0.085);
+      const kn = r ? 1 : 1 - Math.exp(-dt / 0.11);
+      const ke = r ? 1 : 1 - Math.exp(-dt / 0.16);
       let moving = false;
-      const dn = A.navTarget - A.navPos;
-      if (Math.abs(dn) < 0.0005) A.navPos = A.navTarget;
-      else {
-        A.navPos += dn * kn;
+      const ease = (cur: number, to: number, k: number) => {
+        const d = to - cur;
+        if (Math.abs(d) < 0.0005) return to;
         moving = true;
+        return cur + d * k;
+      };
+      // Let go mid-pull: spring back.
+      if (A.pullTarget !== 0 && A.drag < 0 && performance.now() - G.pullAt > 140) {
+        A.pullTarget = 0;
+        G.pull = 0;
       }
+      if (A.pullTarget !== 0) moving = true;
+      A.pull = ease(A.pull, A.pullTarget, r ? 1 : 1 - Math.exp(-dt / (A.pullTarget === 0 ? 0.13 : 0.05)));
+      A.navPos = ease(A.navPos, A.navTarget, kn);
       for (let s = 0; s < A.pos.length; s++) {
-        if (A.drag === s) {
-          moving = true;
-          continue;
-        }
-        const d = A.target[s] - A.pos[s];
-        if (Math.abs(d) < 0.0005) A.pos[s] = A.target[s];
-        else {
-          A.pos[s] += d * kl;
-          moving = true;
-        }
+        A.exit[s] = ease(A.exit[s], A.exitTarget[s], ke);
+        if (A.drag === s) moving = true;
+        else A.pos[s] = ease(A.pos[s], A.target[s], kl);
       }
       paint();
       if (moving) A.raf = requestAnimationFrame(tick);
@@ -190,18 +217,15 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
 
   const setActive = useCallback(
     (s: number, i: number) => {
+      if (anim.current.target[s] === i) return;
       anim.current.target[s] = i;
       setAct((prev) => (prev[s] === i ? prev : prev.map((v, j) => (j === s ? i : v))));
       setTurned(true);
+      play("tick");
       kick();
     },
     [kick],
   );
-
-  // Wheel gate: after a section change, ignore the rest of that gesture (trackpad inertia).
-  // A spin that ran through the list stops at its end, like a crown's end stop:
-  // leaving the section takes a fresh scroll.
-  const gate = useRef({ needGap: false, changedAt: 0, last: 0, acc: 0, lockUntil: 0, turned: false });
 
   const goSection = useCallback(
     (i: number, land: "start" | "end" | "keep" = "start") => {
@@ -210,10 +234,21 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       const d = i > cur ? 1 : -1;
       const n = counts[i];
       const A = anim.current;
+      const r = reduce.current;
+      // One continuous motion: whatever pull or drag overshoot is showing is
+      // folded into the nav and the leaving list, which keep turning the same way.
+      A.navPos += PULL_NAV * A.pull;
+      A.exit[cur] += (A.pullTouch ? 0 : PULL_LIST * A.pull) + (A.pos[cur] - A.target[cur]);
+      A.pos[cur] = A.target[cur];
+      A.exitTarget[cur] = r ? 0 : d * EXIT_SPIN;
+      A.pull = A.pullTarget = 0;
+      A.pullTouch = false;
+      gate.current.pull = 0;
+      // The arriving list turns its last stretch into place.
       const idx = n === 0 ? 0 : land === "end" ? n - 1 : land === "keep" ? A.target[i] : 0;
-      // The list spins the last bit into place as the section arrives.
       A.target[i] = idx;
-      A.pos[i] = reduce.current || n === 0 ? idx : idx - 0.9 * d;
+      A.pos[i] = r || n === 0 ? idx : idx - ENTRY_SPIN * d;
+      A.exit[i] = A.exitTarget[i] = 0;
       A.navTarget = i;
       secRef.current = i;
       setSec(i);
@@ -221,6 +256,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       setTurned(true);
       gate.current.needGap = true;
       gate.current.changedAt = performance.now();
+      play("section", d);
       kick();
       return true;
     },
@@ -229,19 +265,14 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     [N, kick],
   );
 
-  /** Turn one notch. Returns false when it stopped at the end of a list instead of leaving the section. */
+  /** Discrete step (keys): turn one row, or move section at the ends. */
   const step = useCallback(
-    (delta: 1 | -1, mayLeave = true) => {
+    (delta: 1 | -1) => {
       const s = secRef.current;
       const n = counts[s];
       const nx = anim.current.target[s] + delta;
-      if (n > 0 && nx >= 0 && nx < n) {
-        setActive(s, nx);
-        return true;
-      }
-      if (!mayLeave) return false;
-      goSection(s + delta, delta > 0 ? "start" : "end");
-      return true;
+      if (n > 0 && nx >= 0 && nx < n) setActive(s, nx);
+      else if (!goSection(s + delta, delta > 0 ? "start" : "end")) play("bump");
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [goSection, setActive],
@@ -256,7 +287,6 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       metrics.current = M;
       stage.current?.style.setProperty("--list-ax", `${M.mobile ? 20 : M.listAx}px`);
       stage.current?.style.setProperty("--wheel-ax", `${M.listAx}px`);
-      stage.current?.style.setProperty("--nav-ax", `${M.navAx}px`);
       paint();
     };
     onResize();
@@ -291,39 +321,112 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     if (f instanceof HTMLElement && f.classList.contains("cr-item") && el && f !== el) el.focus({ preventScroll: true });
   }, [sec, act, paint]);
 
-  // Scroll wheel / trackpad: one notch turns one item.
+  // Sound: on by default (remembered), but browsers only allow audio after a click, tap or key.
+  useEffect(() => {
+    const pref = loadSfxPref();
+    setSfxEnabled(pref);
+    setSound(pref);
+    const unlock = () => {
+      if (loadSfxPref()) unlockSfx();
+    };
+    const evs = ["pointerdown", "keydown", "touchend"] as const;
+    evs.forEach((e) => window.addEventListener(e, unlock, { passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, unlock));
+  }, []);
+
+  const toggleSound = () => {
+    // "On" but not yet allowed to play counts as off for the click: this click turns it on.
+    const on = !(sound && sfxReady());
+    setSfxEnabled(on);
+    setSound(on);
+    if (on) {
+      unlockSfx();
+      setTimeout(() => play("toggle"), 30); // let the audio context start first
+    }
+  };
+
+  // Scroll wheel / trackpad: one notch turns one row; past the end, pull through.
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return; // pinch-zoom
       e.preventDefault();
       const G = gate.current;
+      const A = anim.current;
       const now = performance.now();
       const gap = now - G.last;
       G.last = now;
-      if (G.needGap) {
-        if (gap > 160 || now - G.changedAt > 1100) G.needGap = false;
-        else return;
-      }
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
       const dy = e.deltaY * unit;
-      if (Math.abs(e.deltaX * unit) > Math.abs(dy)) return;
+      if (Math.abs(e.deltaX * unit) > Math.abs(dy) || dy === 0) return;
+      const mag = Math.abs(dy);
       if (gap > 160) {
+        // a new gesture
         G.acc = 0;
-        G.turned = false; // a new gesture
+        G.turned = false;
+        G.bumped = false;
+        G.ema = mag;
       }
-      G.acc += dy;
-      if (now < G.lockUntil) return;
-      if (Math.abs(G.acc) >= 40) {
-        const before = secRef.current;
-        const went = step(G.acc > 0 ? 1 : -1, !G.turned);
-        if (went && secRef.current === before) G.turned = true;
-        G.acc = 0;
-        G.lockUntil = now + 80;
+      // Trackpad momentum shows up as steadily shrinking deltas.
+      const coasting = mag < G.ema * 0.97;
+      G.ema = G.ema * 0.7 + mag * 0.3;
+      if (G.needGap) {
+        if (gap > 160 || now - G.changedAt > 1100) G.needGap = false;
+        else return; // swallow the rest of the gesture that changed section
       }
+      const dir = dy > 0 ? 1 : -1;
+      const s = secRef.current;
+      const n = counts[s];
+      const t = A.target[s];
+      const atEnd = n === 0 || (dir > 0 ? t >= n - 1 : t <= 0);
+
+      if (!atEnd) {
+        // Turning rows.
+        G.pull = 0;
+        A.pullTarget = 0;
+        G.acc += dy;
+        // Mouse wheels send one big delta per notch, spaced out: every notch turns exactly one row.
+        // Trackpads stream deltas every frame (~16ms), big or small: those are rate-limited into notches.
+        const notch = mag >= 50 && gap > 35;
+        if (!notch && now < G.lockUntil) return;
+        if (notch || Math.abs(G.acc) >= 40) {
+          setActive(s, clamp(t + (G.acc > 0 ? 1 : -1), 0, n - 1));
+          G.turned = true;
+          G.acc = 0;
+          G.lockUntil = now + 80;
+        }
+        return;
+      }
+
+      // At the end: resistance, then through to the next section.
+      const next = s + dir;
+      const exists = next >= 0 && next < N;
+      if (Math.sign(G.pull) !== dir) G.pull = 0;
+      let need = PULL;
+      let cap = Infinity;
+      let rate = 1;
+      if (!exists) {
+        cap = 0.35 * PULL; // first or last screen: just a small give
+      } else if (G.turned) {
+        if (coasting) {
+          rate = 0.3;
+          cap = 0.6 * PULL; // a spin's momentum shows the end stop but never carries through
+        } else need = 2 * PULL; // still pushing after a spin: a bit more to go through
+      }
+      G.pull = dir * Math.min(cap, Math.abs(G.pull) + mag * rate);
+      G.pullAt = now;
+      if (!G.bumped && n > 0) {
+        play("bump");
+        G.bumped = true;
+      }
+      A.pullTouch = false;
+      A.pullTarget = reduce.current ? 0 : clamp(G.pull / need, -1, 1);
+      if (exists && Math.abs(G.pull) >= need) goSection(next, dir > 0 ? "start" : "end");
+      kick();
     };
     window.addEventListener("wheel", onWheel, { passive: false });
     return () => window.removeEventListener("wheel", onWheel);
-  }, [step]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [N, goSection, setActive, kick]);
 
   // Keys: ↓/↑ turn a notch, Page keys and Space jump sections, Enter opens the active row.
   useEffect(() => {
@@ -369,7 +472,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     return () => window.removeEventListener("keydown", onKey);
   }, [N, step, goSection]);
 
-  // Touch: drag the wheel directly, flick for momentum, snap to the nearest item.
+  // Touch: drag the wheel directly, flick for momentum, snap to the nearest row.
   const moved = useRef(false);
   useEffect(() => {
     const el = stage.current;
@@ -377,8 +480,10 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     let y0 = 0;
     let p0 = 0;
     let s0 = 0;
+    let bumped = false;
     let samples: { y: number; t: number }[] = [];
     const rubber = (x: number) => (x * 0.55) / (1 + x * 0.55);
+    const canGo = (d: number) => d !== 0 && s0 + d >= 0 && s0 + d < N;
     const start = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
@@ -387,51 +492,65 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       p0 = anim.current.pos[s0];
       samples = [{ y: t.clientY, t: performance.now() }];
       moved.current = false;
-      if (counts[s0] > 0) anim.current.drag = s0;
+      bumped = false;
+      anim.current.drag = s0;
     };
     const move = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
+      if (e.touches.length !== 1 || anim.current.drag !== s0) return;
       e.preventDefault();
       const t = e.touches[0];
       const dy = t.clientY - y0;
       if (Math.abs(dy) > 8) moved.current = true;
       samples.push({ y: t.clientY, t: performance.now() });
       if (samples.length > 6) samples.shift();
-      const n = counts[s0];
-      if (!n || anim.current.drag !== s0) return;
-      const M = metrics.current!;
-      let p = p0 - dy / M.spacing;
-      if (p < 0) p = -rubber(-p);
-      if (p > n - 1) p = n - 1 + rubber(p - (n - 1));
-      anim.current.pos[s0] = p;
-      const near = Math.min(n - 1, Math.max(0, Math.round(p)));
-      if (near !== anim.current.target[s0]) setActive(s0, near);
-      kick();
-    };
-    const end = () => {
-      const n = counts[s0];
       const A = anim.current;
-      const first = samples[0];
-      const last = samples[samples.length - 1];
-      const dt = Math.max(16, last.t - first.t);
-      const vy = (last.y - first.y) / dt; // px per ms
-      const total = last.y - y0;
-      A.drag = -1;
-      if (!moved.current) {
+      const n = counts[s0];
+      const M = metrics.current!;
+      A.pullTouch = true;
+      if (!n) {
+        // Intro: the nav leans toward the next screen as you drag.
+        const f = clamp(-dy / 140, -1, 1);
+        A.pullTarget = canGo(Math.sign(f)) ? f : f * 0.35;
         kick();
         return;
       }
+      let p = p0 - dy / M.spacing;
+      if (p < 0) p = -rubber(-p);
+      if (p > n - 1) p = n - 1 + rubber(p - (n - 1));
+      A.pos[s0] = p;
+      const over = p - clamp(p, 0, n - 1);
+      A.pullTarget = clamp(over / 0.35, -1, 1) * (canGo(Math.sign(over)) ? 1 : 0.35);
+      if (over !== 0 && !bumped) {
+        play("bump");
+        bumped = true;
+      }
+      setActive(s0, clamp(Math.round(p), 0, n - 1));
+      kick();
+    };
+    const end = () => {
+      const A = anim.current;
+      if (A.drag !== s0) return;
+      const n = counts[s0];
+      const first = samples[0];
+      const last = samples[samples.length - 1];
+      const vy = (last.y - first.y) / Math.max(16, last.t - first.t); // px per ms
+      const total = last.y - y0;
+      A.drag = -1;
+      A.pullTarget = 0;
+      if (!moved.current) return void kick();
       if (!n) {
         if (total < -40 || vy < -0.4) goSection(s0 + 1);
         else if (total > 40 || vy > 0.4) goSection(s0 - 1, "end");
+        kick();
         return;
       }
       const p = A.pos[s0];
-      if (p < -0.35) return void goSection(s0 - 1, "end");
-      if (p > n - 1 + 0.35) return void goSection(s0 + 1);
+      if (p < -0.35 && goSection(s0 - 1, "end")) return;
+      if (p > n - 1 + 0.35 && goSection(s0 + 1)) return;
       const M = metrics.current!;
       const projected = p - (vy * 180) / M.spacing; // ~180ms of glide
-      setActive(s0, Math.min(n - 1, Math.max(0, Math.round(projected))));
+      setActive(s0, clamp(Math.round(projected), 0, n - 1));
+      kick();
     };
     el.addEventListener("touchstart", start, { passive: true });
     el.addEventListener("touchmove", move, { passive: false });
@@ -444,7 +563,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       el.removeEventListener("touchcancel", end);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [goSection, setActive, kick]);
+  }, [N, goSection, setActive, kick]);
 
   // In-page links (the lede's "apps" and "films") jump to their section.
   const onClickCapture = (e: ReactMouseEvent) => {
@@ -484,6 +603,22 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       <p className="cr-mhead" aria-hidden="true">
         {sec > 0 ? cur.label : ""}
       </p>
+
+      <button
+        type="button"
+        className="cr-sound"
+        aria-pressed={sound}
+        onClick={toggleSound}
+        title={sound ? "Turn sound off" : "Turn sound on"}
+      >
+        <span className="cr-bars" data-on={sound || undefined} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        Sound {sound ? "on" : "off"}
+      </button>
 
       {sections.map((s, si) => {
         const state = si === sec ? "active" : si < sec ? "before" : "after";
@@ -544,7 +679,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                       if (act[si] !== i) {
                         e.preventDefault();
                         setActive(si, i);
-                      }
+                      } else if (it.href) play("open");
                     },
                   };
                   return (
