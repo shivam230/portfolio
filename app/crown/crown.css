@@ -417,3 +417,22 @@ span.cr-item[data-active] {
     transform: none;
   }
 }
+
+/* iPhone haptics: a transparent label over a tappable element, wired to a hidden
+   native switch. The real tap toggles the switch and Safari plays its own haptic. */
+.hx {
+  position: absolute;
+  inset: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.hx input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  visibility: hidden;
+}
+.cr-to-top {
+  position: relative;
+}
