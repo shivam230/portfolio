@@ -418,20 +418,16 @@ span.cr-item[data-active] {
   }
 }
 
-/* iPhone haptics: a transparent label over a tappable element, wired to a hidden
-   native switch. The real tap toggles the switch and Safari plays its own haptic. */
-.hx {
+/* iPhone: the drag surface for row-by-row haptics sits here while a list is on
+   screen, clear of the header, the sound switch and the footer. Empty elsewhere. */
+.cr-pad {
   position: absolute;
-  inset: 0;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.hx input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  visibility: hidden;
+  top: 72px;
+  bottom: 96px;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
 }
 .cr-to-top {
   position: relative;

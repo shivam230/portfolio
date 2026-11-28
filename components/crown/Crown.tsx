@@ -8,7 +8,7 @@ import {
   MarkAppStore, MarkAppStoreColor, MarkClaude, MarkFigma, MarkFigmaColor,
   MarkFinalCut, MarkFinalCutColor, MarkGooglePlay, MarkGooglePlayColor,
 } from "@/components/brand";
-import { attachHaptic, haptic, hapticMode, installHaptics, stopLink, stopSwitchClick } from "@/lib/haptics";
+import { attachDragHaptics, haptic, hapticMode, installHaptics } from "@/lib/haptics";
 import { installSfxUnlock, loadSfxPref, play, setSfxEnabled, sfxState, subscribeSfx, unlockSfx, type SfxName, type SfxState } from "@/lib/sfx";
 
 export type CrownMark =
@@ -92,24 +92,6 @@ function fx(name: SfxName, arg?: number) {
   haptic(name);
 }
 
-/** iPhone only: a transparent label over the element, wired to a hidden switch, so a real tap gives Safari's native haptic. */
-function HapticSwitch() {
-  return (
-    <label className="hx" data-haptic="" aria-hidden="true">
-      <input
-        type="checkbox"
-        {...{ switch: "" }}
-        tabIndex={-1}
-        ref={(el) => {
-          // A native listener: React's onClick would only stop it after it had already reached the page.
-          el?.addEventListener("click", stopSwitchClick);
-          return () => el?.removeEventListener("click", stopSwitchClick);
-        }}
-      />
-    </label>
-  );
-}
-
 function Mark({ m }: { m: CrownMark }) {
   const s = 18;
   switch (m) {
@@ -146,7 +128,8 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   const [turned, setTurned] = useState(false);
   const [sound, setSound] = useState<SfxState>("armed");
   const soundIntent = useRef<boolean | null>(null);
-  const [iosHaptics, setIosHaptics] = useState(false);
+  const pad = useRef<HTMLDivElement>(null);
+  const padOn = useRef(false);
 
   const stage = useRef<HTMLDivElement>(null);
   const navEls = useRef<(HTMLButtonElement | null)[]>([]);
@@ -356,17 +339,25 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     const off = subscribeSfx(() => setSound(sfxState()));
     setSound(sfxState());
     const uninstall = installSfxUnlock();
-    const uninstallHaptics = installHaptics();
-    if (hapticMode() === "ios") {
-      setIosHaptics(true);
-      stage.current?.querySelectorAll(".cr-intro a, .cr-intro .btn").forEach((el) => attachHaptic(el));
-    }
+    installHaptics();
     return () => {
       off();
       uninstall();
-      uninstallHaptics();
     };
   }, []);
+
+  // iPhone: over a list, an invisible drag surface lets each row tick under the finger,
+  // like the system pickers. Not over the intro, whose buttons and links take taps.
+  useEffect(() => {
+    if (hapticMode() !== "ios" || counts[sec] === 0) return;
+    padOn.current = true;
+    const detach = attachDragHaptics(pad.current);
+    return () => {
+      padOn.current = false;
+      detach();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sec]);
 
   // The press itself wakes audio, which can flip the label before the click lands,
   // so decide from what the switch showed when it was pressed.
@@ -575,6 +566,8 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     let p0 = 0;
     let s0 = 0;
     let bumped = false;
+    let landed: Element | null = null;
+    let onPad = false;
     let samples: { y: number; t: number }[] = [];
     const rubber = (x: number) => (x * 0.55) / (1 + x * 0.55);
     const canGo = (d: number) => d !== 0 && s0 + d >= 0 && s0 + d < N;
@@ -587,6 +580,9 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       samples = [{ y: t.clientY, t: performance.now() }];
       moved.current = false;
       bumped = false;
+      landed = e.target as Element; // the drag surface reports the element under the finger
+      const r = padOn.current ? pad.current?.getBoundingClientRect() : undefined;
+      onPad = !!r && t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom;
       anim.current.drag = s0;
     };
     const move = (e: TouchEvent) => {
@@ -631,7 +627,11 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       const total = last.y - y0;
       A.drag = -1;
       A.pullTarget = 0;
-      if (!moved.current) return void kick();
+      if (!moved.current) {
+        // iPhone drag surface: taps on it don't produce clicks, so do the row's click here.
+        if (onPad) (landed?.closest(".cr-item, a, button") as HTMLElement | null)?.click();
+        return void kick();
+      }
       if (!n) {
         if (total < -40 || vy < -0.4) goSection(s0 + 1);
         else if (total > 40 || vy > 0.4) goSection(s0 - 1, "end");
@@ -667,7 +667,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     if (a && href.startsWith("#")) {
       const i = sections.findIndex((s) => s.id === href.slice(1));
       if (i >= 0) {
-        stopLink(e.nativeEvent);
+        e.preventDefault();
         goSection(i);
       }
       return;
@@ -727,7 +727,6 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
         ) : (
           `Sound ${sound}`
         )}
-        {iosHaptics && <HapticSwitch />}
       </button>
 
       {sections.map((s, si) => {
@@ -751,9 +750,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                   const body = (
                     <>
                       <span className="cr-name">{it.name}</span>
-                      {iosHaptics && <HapticSwitch />}
                       <span className="cr-det">
-                        {iosHaptics && <HapticSwitch />}
                         {it.line && <span className="cr-line">{it.line}</span>}
                         {it.pills && (
                           <span className="cr-pills">
@@ -784,12 +781,12 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                     },
                     onClick: (e: ReactMouseEvent) => {
                       if (moved.current) {
-                        stopLink(e.nativeEvent);
+                        e.preventDefault();
                         return;
                       }
                       // A tilted row turns to the centre first; the centred one opens.
                       if (act[si] !== i) {
-                        stopLink(e.nativeEvent);
+                        e.preventDefault();
                         setActive(si, i);
                       } else if (it.href) fx("open");
                     },
@@ -825,13 +822,14 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                 </p>
                 <button type="button" className="to-top cr-to-top" onClick={() => goSection(0)}>
                   Back to top <ArrowUp width={12} height={12} sw={1.5} />
-                  {iosHaptics && <HapticSwitch />}
                 </button>
               </footer>
             )}
           </section>
         );
       })}
+
+      <div className="cr-pad" ref={pad} aria-hidden="true" />
 
       <p className="cr-hint" data-off={turned || undefined} aria-hidden="true">
         <span className="cr-hint-desk">Scroll to turn</span>
