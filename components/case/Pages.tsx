@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Shot } from "@/lib/reql";
+import type { Shot } from "@/lib/case";
 import { prefersReducedMotion } from "@/lib/fx";
 
 /*

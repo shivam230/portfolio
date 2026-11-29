@@ -4,7 +4,9 @@
  * v6 · Case study — reql · A) at 2–3× and the brand guidelines PDF, page by page.
  */
 
-export type Shot = { src: string; w: number; h: number; alt: string; srcSet?: string };
+import type { Shot } from "./case";
+
+export type { Shot };
 
 export const CHAPTERS = [
   { id: "overview", label: "Overview" },
@@ -82,3 +84,6 @@ export const WEBSITE: Shot[] = [
   wide("web", "3", 918, "reql.ai: manage one organisation, or review many clients."),
   wide("web", "4", 918, "reql.ai closing call to action: see which clauses may need another look."),
 ];
+
+/** The section of every guidelines page, in order, for the book's label. */
+export const GUIDE_SECTIONS = GUIDE_PAGES.map((_, i) => guideSection(i + 1));

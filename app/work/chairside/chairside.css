@@ -1,0 +1,390 @@
+/* ————————————————————————————————————————————————
+   Chairside case study. Shares case.css with reql; these are the parts only
+   Chairside has. Mirrors Figma › Portfolio › v7 · Case study — Chairside.
+   ———————————————————————————————————————————————— */
+
+.ch {
+  --ch-navy: #0f0053;
+  --ch-coral: #ff4d5a;
+  --ch-paper: #f2eee8;
+  --ch-gold: 242 193 78;
+}
+
+/* ——— Highlight bar: the shortlist, above the title ——— */
+.ch-hl {
+  position: relative;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: #131315;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.05);
+  color: var(--text-1);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 150ms ease,
+    transform 160ms var(--ease-out);
+}
+/* A hairline that starts gold at the tag and fades to the usual grey */
+.ch-hl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--ch-gold) / 0.45),
+    oklch(1 0 0 / 0.1) 30%,
+    oklch(1 0 0 / 0.06)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+.ch-hl:active {
+  transform: scale(0.98);
+}
+.ch-hl:focus-visible {
+  outline: 2px solid var(--text-2);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ch-hl:hover {
+    background: #18181b;
+  }
+  .ch-hl:hover::before {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--ch-gold) / 0.65),
+      oklch(1 0 0 / 0.16) 30%,
+      oklch(1 0 0 / 0.1)
+    );
+  }
+}
+.ch-hl-tag {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: rgb(var(--ch-gold) / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(var(--ch-gold) / 0.32);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #f5d27a;
+}
+.ch-hl-star {
+  flex: none;
+  filter: drop-shadow(0 0 3px rgb(var(--ch-gold) / 0.55));
+}
+/* One glint across the tag as the page settles */
+.ch-hl-tag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 236 170 / 0.4) 50%, transparent 70%);
+  transform: translateX(-110%);
+  animation: ch-glint 1100ms var(--ease-out) 900ms both;
+  pointer-events: none;
+}
+@keyframes ch-glint {
+  to {
+    transform: translateX(110%);
+  }
+}
+.ch-hl-text {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.1px;
+}
+.ch-hl-div {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: oklch(1 0 0 / 0.12);
+}
+.ch-hl-logos {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ch-hl-logos img {
+  display: block;
+  width: auto;
+}
+.ch-hl-logos img:first-child {
+  height: 13px;
+}
+.ch-hl-logos img:last-child {
+  height: 12px;
+}
+.ch-hl-logos i {
+  width: 1px;
+  height: 12px;
+  background: oklch(1 0 0 / 0.22);
+}
+/* Phones: the event and the partners take a line each */
+@media (max-width: 639px) {
+  .ch-hl {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding: 6px 14px 10px 6px;
+    border-radius: 20px;
+  }
+  .ch-hl-text {
+    flex: 1 1 160px;
+  }
+  .ch-hl-div {
+    display: none;
+  }
+  .ch-hl-logos {
+    flex-basis: 100%;
+    padding-left: 8px;
+  }
+}
+
+/* ——— Hero: the lockup on Navy, with the store badge ——— */
+.ch-hero {
+  container-type: inline-size;
+  background: linear-gradient(180deg, #0f0053, #03000f);
+}
+.ch-hero-lockup {
+  width: 32.3cqw;
+  height: auto;
+}
+.ch-play {
+  position: absolute;
+  left: 50%;
+  top: 82.6%;
+  z-index: 3;
+  width: max(19.3cqw, 128px);
+  border-radius: 10px;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease-out);
+}
+.ch-play img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ch-play:active {
+  transform: translateX(-50%) scale(0.97);
+}
+.ch-play:focus-visible {
+  outline: 2px solid var(--ch-paper);
+  outline-offset: 3px;
+}
+@media (max-width: 639px) {
+  .ch-hero-lockup {
+    width: 44cqw;
+  }
+  .ch-play {
+    top: auto;
+    bottom: 7%;
+  }
+}
+
+/* ——— How the mark is built: four shapes on Paper, "+" between ——— */
+.ch-mk {
+  --icon: 19.05cqw;
+  container-type: inline-size;
+  margin: 0;
+  /* Percent padding follows the column width, which is the card's own width */
+  padding: 5.25% 2.98% 8.2%;
+  border-radius: 20px;
+  background: var(--ch-paper);
+}
+.ch-mk::after {
+  display: none;
+}
+.ch-mk-steps {
+  display: grid;
+  grid-template-columns: var(--icon) repeat(3, 1fr var(--icon));
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-mk-step {
+  display: contents;
+}
+.ch-mk-op {
+  height: calc(var(--icon) * 135 / 160);
+  display: grid;
+  place-items: center;
+  font-size: max(2.6cqw, 16px);
+  font-weight: 500;
+  color: rgb(15 0 83 / 0.4);
+}
+.ch-mk-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+  width: var(--icon);
+}
+.ch-mk-item img {
+  display: block;
+  width: var(--icon);
+  height: auto;
+}
+.ch-mk-label {
+  white-space: nowrap;
+  font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: max(2.14cqw, 14px);
+  line-height: 1.33;
+  letter-spacing: -0.005em;
+  color: var(--ch-navy);
+}
+/* Phones: the steps read down the card, each name beside its shape */
+@media (max-width: 639px) {
+  .ch-mk {
+    --icon: 72px;
+    padding: 24px;
+  }
+  .ch-mk-steps {
+    grid-template-columns: var(--icon) 1fr;
+  }
+  .ch-mk-op {
+    grid-column: 1;
+    height: 28px;
+    font-size: 18px;
+  }
+  .ch-mk-item {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 16px;
+    width: auto;
+  }
+  .ch-mk-label {
+    font-size: 16px;
+  }
+}
+
+/* ——— Lockup tile + type and colour ——— */
+.ch-lockup-tile {
+  display: grid;
+  place-items: center;
+  background: var(--ch-navy);
+}
+.ch-lockup-svg {
+  width: 66%;
+  height: auto;
+}
+.ch-tc {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px;
+}
+.ch-tc-type {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+.ch-tc-face {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ch-tc-aa {
+  color: var(--text-1);
+}
+.ch-tc-host {
+  font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 48px;
+  line-height: 52px;
+  letter-spacing: -1px;
+}
+.ch-tc-inter {
+  font-size: 24px;
+  line-height: 29px;
+  letter-spacing: -0.5px;
+}
+.ch-tc-cap {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.ch-tc-colours {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-tc-colours li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ch-tc-sw {
+  height: 36px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.08);
+}
+.ch-tc-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-2);
+}
+/* Narrow pair tiles: let the type and colour tile grow instead of squeezing */
+@media (max-width: 1279px) {
+  .ch-tc-type {
+    gap: 28px;
+  }
+  .ch-tc-host {
+    font-size: 40px;
+    line-height: 44px;
+  }
+}
+@media (max-width: 639px) {
+  .cs-pair .ch-tc {
+    aspect-ratio: auto;
+    gap: 28px;
+  }
+  .ch-tc-host {
+    font-size: 48px;
+    line-height: 52px;
+  }
+  .ch-tc-colours {
+    gap: 8px;
+  }
+}
+
+/* ——— Pitch deck: a full-width book ——— */
+.ch-deck .fb-page {
+  aspect-ratio: 16 / 9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-hl-tag::after {
+    animation: none;
+    display: none;
+  }
+}

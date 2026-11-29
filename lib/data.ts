@@ -22,14 +22,6 @@ export const projects: Project[] = [
     link: { label: "reql.ai", href: "https://reql.ai" },
   },
   {
-    slug: "foyr-manage",
-    name: "Foyr Manage",
-    services: ["Website"],
-    year: "2026",
-    summary: "Launch site for Foyr's agentic project management platform for interior designers.",
-    link: { label: "foyr.com", href: "https://foyr.com" },
-  },
-  {
     slug: "chairside",
     name: "Chairside",
     services: ["Product design", "Android", "Build"],
@@ -39,6 +31,14 @@ export const projects: Project[] = [
       label: "Google Play",
       href: "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside",
     },
+  },
+  {
+    slug: "foyr-manage",
+    name: "Foyr Manage",
+    services: ["Website"],
+    year: "2026",
+    summary: "Launch site for Foyr's agentic project management platform for interior designers.",
+    link: { label: "foyr.com", href: "https://foyr.com" },
   },
 ];
 

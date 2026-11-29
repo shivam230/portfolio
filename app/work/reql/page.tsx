@@ -7,8 +7,8 @@ import Dial from "@/components/case/Dial";
 import Flipbook from "@/components/case/Flipbook";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
-import { CHAPTERS, MARK_STEPS, PRODUCT, SOCIAL, WEBSITE } from "@/lib/reql";
-import "./case.css";
+import { CHAPTERS, GUIDE_PAGES, GUIDE_SECTIONS, MARK_STEPS, PRODUCT, SOCIAL, WEBSITE } from "@/lib/reql";
+import "../case.css";
 
 const LEDE = "An AI regulatory-intelligence platform built for India’s financial institutions.";
 
@@ -123,7 +123,7 @@ export default function ReqlCase() {
                 <div className="tile cs-logo">
                   <Logo className="cs-logo-svg" />
                 </div>
-                <Flipbook />
+                <Flipbook pages={GUIDE_PAGES} title="reql brand guidelines" label="Brand guidelines" sections={GUIDE_SECTIONS} />
               </div>
             </div>
           </section>
@@ -186,14 +186,14 @@ export default function ReqlCase() {
           {/* Next */}
           <section className="cs-next" data-reveal aria-label="Next project">
             <p className="cs-next-label cs-rise">Next project</p>
-            <a className="cs-next-link cs-rise" href="/work/foyr-manage">
-              <span className="cs-next-name">Foyr Manage</span>
+            <a className="cs-next-link cs-rise" href="/work/chairside">
+              <span className="cs-next-name">Chairside</span>
               <span className="cs-next-arrow" aria-hidden="true">
                 →
               </span>
             </a>
             <p className="cs-p cs-next-line cs-rise">
-              Launch site for Foyr’s agentic project management platform for interior designers.
+              A case-record app for dental postgraduates in India, built to keep patient photos out of the gallery.
             </p>
           </section>
 

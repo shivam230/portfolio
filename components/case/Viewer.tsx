@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Shot } from "@/lib/reql";
+import type { Shot } from "@/lib/case";
 import { ChevronLeft, ChevronRight, Close } from "@/components/icons";
 import { fx } from "@/lib/fx";
 import Pages, { usePreload } from "./Pages";

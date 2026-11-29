@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Shot } from "@/lib/reql";
+import type { Shot } from "@/lib/case";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { fx, prefersReducedMotion } from "@/lib/fx";
 import Viewer from "./Viewer";
@@ -18,8 +18,12 @@ export default function Carousel({
 }: {
   shots: Shot[];
   label: string;
-  /** posts: a strip of fixed-height posts. wide: one full-width screen at a time. */
-  kind: "posts" | "wide";
+  /**
+   * posts: a strip of fixed-height posts. wide: one full-width screen at a time.
+   * phones: app screens with phone-like corners. panorama: frames that run
+   * edge to edge, so a design drawn across them reads as one piece.
+   */
+  kind: "posts" | "wide" | "phones" | "panorama";
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);

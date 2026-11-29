@@ -1,5 +1,6 @@
 /* ————————————————————————————————————————————————
-   Case study (reql). Mirrors Figma › Portfolio › v6 · Case study — reql · A.
+   Case studies (reql, Chairside). Mirrors Figma › Portfolio › v6 · reql A
+   and v7 · Chairside.
    Desktop: the chapters dial on the left, the write-up in an 840 column that
    starts where /crown's lists start. Below 1024px: one column, no dial.
    ———————————————————————————————————————————————— */
@@ -435,6 +436,7 @@
   align-items: center;
   gap: 8px;
   flex: none;
+  margin-left: auto; /* stays right when the dots are hidden */
 }
 .ctl-count {
   margin-right: 4px;
@@ -541,7 +543,6 @@
   gap: 20px;
 }
 .car-track {
-  --car-h: 333px;
   display: flex;
   gap: var(--car-gap, 21px);
   overflow-x: auto;
@@ -576,16 +577,34 @@
   outline: 2px solid var(--text-2);
   outline-offset: -2px;
 }
-.car[data-kind="posts"] .car-item {
-  height: var(--car-h);
+/* Fixed-height strips: each item's width follows its own aspect ratio */
+.car[data-kind="posts"] .car-item,
+.car[data-kind="phones"] .car-item,
+.car[data-kind="panorama"] .car-item {
+  height: var(--car-h, 333px);
 }
 .car[data-kind="wide"] .car-item {
   width: 100%;
 }
+.car[data-kind="phones"] .car-item {
+  border-radius: 24px;
+}
+/* One continuous picture: no corners or hairlines between frames, the strip clips the ends */
+.car[data-kind="panorama"] .car-item {
+  border-radius: 0;
+}
+.car[data-kind="panorama"] .car-item::after {
+  display: none;
+}
 @media (max-width: 639px) {
   .car-track {
-    --car-h: 300px;
-    --car-gap: 12px;
+    gap: var(--car-gap-sm, 12px);
+  }
+  .car-item {
+    --car-h: var(--car-h-sm, 300px);
+  }
+  .car[data-kind="phones"] .car-item {
+    border-radius: 20px;
   }
 }
 
