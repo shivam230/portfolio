@@ -7,7 +7,7 @@ import BottomGlow from "@/components/BottomGlow";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const host = Host_Grotesk({ subsets: ["latin"], weight: ["400"], variable: "--font-host", display: "swap" });
+const host = Host_Grotesk({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-host", display: "swap" });
 
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`

@@ -1012,6 +1012,7 @@ a.row:active .row-mark .duo-color {
   transform: none;
 }
 .case-meta .row-year {
+  display: inline;
   opacity: 1;
   margin-left: 4px;
 }

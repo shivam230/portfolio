@@ -12,7 +12,7 @@ export default function Effects() {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now();
     const items =
-      ":scope .body, :scope .list > li, :scope .plain > li, :scope .icons > :not(.tip)";
+      ":scope .body, :scope .list > li, :scope .plain > li, :scope .icons > :not(.tip), :scope .cs-rise";
 
     const reveal = (el: HTMLElement) => {
       el.setAttribute("data-in", "true");

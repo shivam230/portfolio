@@ -71,3 +71,31 @@ export const Globe = (p: P & { sw?: number }) => (
     <path {...nss} d="M2 12h20" />
   </Stroke>
 );
+
+export const ChevronLeft = (p: P & { sw?: number }) => (
+  <Stroke {...p}>
+    <path {...nss} d="m15 18-6-6 6-6" />
+  </Stroke>
+);
+
+export const ChevronRight = (p: P & { sw?: number }) => (
+  <Stroke {...p}>
+    <path {...nss} d="m9 18 6-6-6-6" />
+  </Stroke>
+);
+
+export const Expand = (p: P & { sw?: number }) => (
+  <Stroke {...p}>
+    <path {...nss} d="M15 3h6v6" />
+    <path {...nss} d="M9 21H3v-6" />
+    <path {...nss} d="m21 3-7 7" />
+    <path {...nss} d="m3 21 7-7" />
+  </Stroke>
+);
+
+export const Close = (p: P & { sw?: number }) => (
+  <Stroke {...p}>
+    <path {...nss} d="M18 6 6 18" />
+    <path {...nss} d="m6 6 12 12" />
+  </Stroke>
+);
