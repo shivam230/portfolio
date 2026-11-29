@@ -4,9 +4,9 @@ import type { ReactNode, Ref } from "react";
 import { fx } from "@/lib/fx";
 
 /*
- * "All work". If you came from this site's work list (the home page or /crown),
- * it goes back in history so you land exactly where you left off. Otherwise it
- * opens the work list on the home page.
+ * "All work" always returns to Selected Work on the home page (not /crown).
+ * If you came from the home page, it goes back in history so you land exactly
+ * where you left off; otherwise it opens the home page at Selected Work.
  */
 export default function BackLink({
   className,
@@ -30,7 +30,7 @@ export default function BackLink({
         fx("open");
         try {
           const from = new URL(document.referrer);
-          if (from.origin === location.origin && (from.pathname === "/" || from.pathname === "/crown") && history.length > 1) {
+          if (from.origin === location.origin && from.pathname === "/" && history.length > 1) {
             e.preventDefault();
             history.back();
           }

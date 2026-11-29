@@ -35,7 +35,7 @@ function Logo({ className }: { className?: string }) {
 
 function VisitSite() {
   return (
-    <a className="btn btn-ghost cs-visit" href="https://reql.ai" target="_blank" rel="noopener noreferrer">
+    <a className="btn btn-ghost cs-visit" href="https://reql-website.vercel.app/" target="_blank" rel="noopener noreferrer">
       Visit Website
       <ArrowUpRight width={14} height={14} sw={2} />
     </a>
