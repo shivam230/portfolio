@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import Duo from "@/components/Duo";
-import { ChevronRight, ChevronUp, ChevronUpRight, Globe } from "@/components/icons";
+import { ChevronRight, ChevronUp, ArrowUpRight, Globe } from "@/components/icons";
 import {
   IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconPhone, IconX,
   MarkAppStore, MarkAppStoreColor, MarkClaude, MarkFigma, MarkFigmaColor,
@@ -1024,7 +1024,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                           </span>
                         )}
                         {it.arrow === "right" && <ChevronRight className="cr-arrow" width={18} height={18} />}
-                        {it.arrow === "upright" && <ChevronUpRight className="cr-arrow" width={18} height={18} />}
+                        {it.arrow === "upright" && <ArrowUpRight className="cr-arrow" width={18} height={18} />}
                       </span>
                     </>
                   );

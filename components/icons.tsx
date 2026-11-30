@@ -62,10 +62,11 @@ export const ChevronUp = (p: P & { sw?: number }) => (
   </Stroke>
 );
 
-/** For links that leave the site: ChevronRight turned to point up and out. */
-export const ChevronUpRight = (p: P & { sw?: number }) => (
+/** Links that leave the site keep a real arrow, pointing up and out. */
+export const ArrowUpRight = (p: P & { sw?: number }) => (
   <Stroke {...p}>
-    <path {...nss} d="M5.6 9.9h8.5v8.5" />
+    <path {...nss} d="M7 7h10v10" />
+    <path {...nss} d="M7 17 17 7" />
   </Stroke>
 );
 
