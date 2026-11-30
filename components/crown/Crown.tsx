@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import Duo from "@/components/Duo";
+import SoundIcon from "@/components/SoundIcon";
 import { ChevronRight, ChevronUp, ArrowUpRight, Globe } from "@/components/icons";
 import {
   IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconPhone, IconX,
@@ -967,22 +968,10 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
           soundIntent.current = sound !== "on";
         }}
         onClick={toggleSound}
+        aria-label="Sound"
         title={sound === "on" ? "Turn sound off" : "Turn sound on"}
       >
-        <span className="cr-bars" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-        {sound === "armed" ? (
-          <>
-            <span className="cr-sound-desk">Click for sound</span>
-            <span className="cr-sound-touch">Tap for sound</span>
-          </>
-        ) : (
-          `Sound ${sound}`
-        )}
+        <SoundIcon />
       </button>
 
       {sections.map((s, si) => {

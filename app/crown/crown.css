@@ -252,114 +252,55 @@ span.cr-item[data-active] {
   display: none;
 }
 
-/* Sound switch, top right. Bars stand up when sound is on. */
+/* Sound switch, top right: a speaker (see SoundIcon and .snd-ic in globals.css) */
 .cr-sound {
   position: absolute;
-  top: 24px;
+  top: 23px;
   right: 28px;
   z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: -8px -10px;
-  padding: 8px 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -9px;
+  padding: 0;
   border: 0;
+  border-radius: 10px;
   background: none;
-  font: inherit;
-  font-size: 12px;
-  line-height: 16px;
   color: var(--text-3);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color 150ms ease,
+    color 180ms ease,
     transform 160ms var(--ease-out);
 }
+.cr-sound[data-state="on"] {
+  color: var(--text-1);
+}
+.cr-sound[data-state="armed"] {
+  color: var(--text-2);
+}
 .cr-sound:active {
-  transform: scale(0.97);
+  transform: scale(0.94);
 }
 .cr-sound:focus-visible {
   outline: 2px solid var(--text-2);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline-offset: -2px;
 }
 @media (hover: hover) and (pointer: fine) {
   .cr-sound:hover {
     color: var(--text-2);
   }
-}
-.cr-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 10px;
-}
-.cr-bars i {
-  width: 2px;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  transition: height 240ms var(--ease-out);
-}
-/* On: bars stand. Armed (waiting for the first click): they breathe. Off: flat. */
-.cr-sound[data-state="on"] .cr-bars i:nth-child(1),
-.cr-sound[data-state="armed"] .cr-bars i:nth-child(1) {
-  height: 5px;
-}
-.cr-sound[data-state="on"] .cr-bars i:nth-child(2),
-.cr-sound[data-state="armed"] .cr-bars i:nth-child(2) {
-  height: 9px;
-  transition-delay: 30ms;
-}
-.cr-sound[data-state="on"] .cr-bars i:nth-child(3),
-.cr-sound[data-state="armed"] .cr-bars i:nth-child(3) {
-  height: 6px;
-  transition-delay: 60ms;
-}
-.cr-sound[data-state="on"] .cr-bars i:nth-child(4),
-.cr-sound[data-state="armed"] .cr-bars i:nth-child(4) {
-  height: 10px;
-  transition-delay: 90ms;
-}
-.cr-sound[data-state="armed"] .cr-bars i {
-  transform-origin: bottom;
-  animation: cr-breathe 1.6s ease-in-out infinite;
-}
-.cr-sound[data-state="armed"] .cr-bars i:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.cr-sound[data-state="armed"] .cr-bars i:nth-child(3) {
-  animation-delay: 0.4s;
-}
-.cr-sound[data-state="armed"] .cr-bars i:nth-child(4) {
-  animation-delay: 0.6s;
-}
-@keyframes cr-breathe {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(0.4);
+  .cr-sound[data-state="on"]:hover,
+  .cr-sound[data-state="armed"]:hover {
+    color: var(--text-1);
   }
 }
-.cr-sound[data-state="armed"] {
-  color: var(--text-2);
-}
-.cr-sound-touch {
-  display: none;
-}
-@media (hover: none) {
-  .cr-sound-desk {
-    display: none;
-  }
-  .cr-sound-touch {
-    display: inline;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cr-sound[data-state="armed"] .cr-bars i {
-    animation: none;
+@media (pointer: coarse) {
+  .cr-sound {
+    width: 44px;
+    height: 44px;
+    margin: -13px;
   }
 }
 
@@ -494,7 +435,7 @@ span.cr-item[data-active] {
     bottom: 32px;
   }
   .cr-sound {
-    top: 32px;
+    top: 31px; /* centred on the section title */
     right: 20px;
   }
 }

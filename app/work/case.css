@@ -813,123 +813,67 @@ html.viewer-open {
   margin-right: 2px;
 }
 
-/* ——— Sound switch (same as /crown) ——— */
+/* ——— Sound switch (same as /crown): a speaker, see SoundIcon ——— */
 .snd {
   position: fixed;
-  top: 24px;
+  top: 23px;
   right: 28px;
   z-index: 25;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: -8px -10px;
-  padding: 8px 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -9px;
+  padding: 0;
   border: 0;
+  border-radius: 10px;
   background: none;
-  font: inherit;
-  font-size: 12px;
-  line-height: 16px;
   color: var(--text-3);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color 150ms ease,
+    color 180ms ease,
     transform 160ms var(--ease-out);
 }
 @media (max-width: 1023px) {
   /* Phones and tablets: it sits at the top and scrolls away with the page */
   .snd {
     position: absolute;
-    top: 28px;
+    top: 27px;
     right: 24px;
   }
 }
+@media (pointer: coarse) {
+  .snd {
+    width: 44px;
+    height: 44px;
+    margin: -13px;
+  }
+}
+.snd[data-state="on"] {
+  color: var(--text-1);
+}
+.snd[data-state="armed"] {
+  color: var(--text-2);
+}
 .snd:active {
-  transform: scale(0.97);
+  transform: scale(0.94);
 }
 .snd:focus-visible {
   outline: 2px solid var(--text-2);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline-offset: -2px;
 }
 @media (hover: hover) and (pointer: fine) {
   .snd:hover {
     color: var(--text-2);
   }
-}
-.snd-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 10px;
-}
-.snd-bars i {
-  width: 2px;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  transition: height 240ms var(--ease-out);
-}
-.snd[data-state="on"] .snd-bars i:nth-child(1),
-.snd[data-state="armed"] .snd-bars i:nth-child(1) {
-  height: 5px;
-}
-.snd[data-state="on"] .snd-bars i:nth-child(2),
-.snd[data-state="armed"] .snd-bars i:nth-child(2) {
-  height: 9px;
-  transition-delay: 30ms;
-}
-.snd[data-state="on"] .snd-bars i:nth-child(3),
-.snd[data-state="armed"] .snd-bars i:nth-child(3) {
-  height: 6px;
-  transition-delay: 60ms;
-}
-.snd[data-state="on"] .snd-bars i:nth-child(4),
-.snd[data-state="armed"] .snd-bars i:nth-child(4) {
-  height: 10px;
-  transition-delay: 90ms;
-}
-.snd[data-state="armed"] {
-  color: var(--text-2);
-}
-.snd[data-state="armed"] .snd-bars i {
-  transform-origin: bottom;
-  animation: snd-breathe 1.6s ease-in-out infinite;
-}
-.snd[data-state="armed"] .snd-bars i:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.snd[data-state="armed"] .snd-bars i:nth-child(3) {
-  animation-delay: 0.4s;
-}
-.snd[data-state="armed"] .snd-bars i:nth-child(4) {
-  animation-delay: 0.6s;
-}
-@keyframes snd-breathe {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(0.4);
-  }
-}
-.snd-touch {
-  display: none;
-}
-@media (hover: none) {
-  .snd-desk {
-    display: none;
-  }
-  .snd-touch {
-    display: inline;
+  .snd[data-state="on"]:hover,
+  .snd[data-state="armed"]:hover {
+    color: var(--text-1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .snd[data-state="armed"] .snd-bars i {
-    animation: none;
-  }
   .vw[open],
   .vw-inner {
     animation-duration: 1ms;

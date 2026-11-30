@@ -1105,3 +1105,56 @@ a.row:active .row-mark .duo-color {
     opacity: 0.36;
   }
 }
+
+/* ————————————————————————————————————————————————
+   Sound switch icon (SoundIcon): speaker when on, speaker with a slash when
+   off. The two cross-fade with a touch of blur so the waves seem to become
+   the slash. Before the first tap ("armed") the waves breathe.
+   ———————————————————————————————————————————————— */
+.snd-ic {
+  display: grid;
+  width: 18px;
+  height: 18px;
+}
+.snd-ic > svg {
+  grid-area: 1 / 1;
+  display: block;
+  transition:
+    opacity 180ms ease,
+    filter 180ms ease,
+    transform 240ms var(--ease-out);
+}
+.snd-ic-off,
+[data-state="off"] > .snd-ic .snd-ic-on {
+  opacity: 0;
+  filter: blur(2px);
+  transform: scale(0.88);
+}
+[data-state="off"] > .snd-ic .snd-ic-off {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+[data-state="armed"] > .snd-ic .snd-wave {
+  animation: snd-wave 1.6s ease-in-out infinite;
+}
+[data-state="armed"] > .snd-ic .snd-wave + .snd-wave {
+  animation-delay: 0.2s;
+}
+@keyframes snd-wave {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snd-ic > svg {
+    transition-duration: 0ms;
+  }
+  [data-state="armed"] > .snd-ic .snd-wave {
+    animation: none;
+  }
+}

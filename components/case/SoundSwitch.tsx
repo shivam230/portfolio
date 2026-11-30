@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import SoundIcon from "@/components/SoundIcon";
 import { haptic, installHaptics } from "@/lib/haptics";
 import { installSfxUnlock, loadSfxPref, play, setSfxEnabled, sfxState, subscribeSfx, unlockSfx, type SfxState } from "@/lib/sfx";
 
 /*
  * Same switch as /crown: sound is on by default and wakes on the first click,
- * tap or key; until then it says so instead of claiming to be on.
+ * tap or key. A speaker: white when on, slashed and muted when off; until the
+ * first tap it waits in grey with its waves breathing, instead of claiming to be on.
  */
 export default function SoundSwitch() {
   const [sound, setSound] = useState<SfxState>("armed");
@@ -52,22 +54,10 @@ export default function SoundSwitch() {
         intent.current = sound !== "on";
       }}
       onClick={toggle}
+      aria-label="Sound"
       title={sound === "on" ? "Turn sound off" : "Turn sound on"}
     >
-      <span className="snd-bars" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
-      {sound === "armed" ? (
-        <>
-          <span className="snd-desk">Click for sound</span>
-          <span className="snd-touch">Tap for sound</span>
-        </>
-      ) : (
-        `Sound ${sound}`
-      )}
+      <SoundIcon />
     </button>,
     host,
   );
