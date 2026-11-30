@@ -26,10 +26,10 @@ export default function CrownPage() {
         (a): CrownItem => ({
           name: a.name,
           line: a.line,
-          href: a.href,
-          external: true,
+          href: a.page ?? a.href,
+          external: !a.page,
           mark: (a.store ?? undefined) as CrownMark | undefined,
-          arrow: a.href ? "upright" : undefined,
+          arrow: a.page ? "right" : a.href ? "upright" : undefined,
         }),
       ),
     },

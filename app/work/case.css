@@ -946,3 +946,124 @@ html.viewer-open {
     transition: none;
   }
 }
+
+/* ——— Reel: a vertical video in the hero (app pages) ——— */
+.reel {
+  width: min(265px, 72vw);
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  isolation: isolate;
+}
+.reel-poster,
+.reel-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* The poster holds the frame until the video has a picture, then the video fades in over it */
+.reel-video {
+  opacity: 0;
+  transition: opacity 320ms var(--ease-out);
+}
+.reel[data-ready] .reel-video {
+  opacity: 1;
+}
+.reel-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.reel-hit:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: -4px;
+  border-radius: inherit;
+}
+.reel-play {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: #0a0a0a;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+  transition: transform 160ms var(--ease-out);
+}
+.reel-play svg {
+  transform: translateX(2px); /* optical centre of the triangle */
+}
+.reel-hit:active .reel-play {
+  transform: scale(0.96);
+}
+.reel-sound,
+.reel-ig {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background-color 160ms ease, transform 160ms var(--ease-out);
+}
+.reel-sound {
+  right: 10px;
+  bottom: 14px;
+}
+.reel-ig {
+  z-index: 4;
+  top: 10px;
+  right: 10px;
+}
+.reel-hit:active .reel-sound,
+.reel-ig:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) {
+  .reel-hit:hover .reel-sound,
+  .reel-ig:hover {
+    background: rgb(0 0 0 / 0.65);
+  }
+}
+/* Keep the 44px tap target on the small buttons without growing them */
+.reel-ig::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.reel-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  z-index: 3;
+  background: rgb(255 255 255 / 0.16);
+  pointer-events: none;
+}
+.reel-bar > span {
+  display: block;
+  height: 100%;
+  background: rgb(255 255 255 / 0.8);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-video {
+    transition: none;
+  }
+}

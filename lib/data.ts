@@ -49,13 +49,15 @@ export type App = {
   line: string;
   store: Store;
   href?: string;
+  /** A detail page on this site; when set, the row opens it instead of the store. */
+  page?: string;
 };
 
-// For now each app links straight out; detail pages come later.
+// Apps with a detail page open it; the rest link straight out for now.
 export const apps: App[] = [
-  { name: "Chairside", line: "Dental photos that file themselves to Drive", store: "playstore", href: "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside" },
+  { name: "Chairside", line: "Dental photos that file themselves to Drive", store: "playstore", href: "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside", page: "/work/chairside" },
   { name: "Wind Chime", line: "A wind chime that lives on your desktop", store: "appstore", href: "https://apps.apple.com/in/app/windchime-widget/id6798361376?mt=12" },
-  { name: "Water Loop", line: "Ring toss, but you tilt to steer", store: "appstore", href: "https://apps.apple.com/in/app/water-ring-hoop/id6800396544" },
+  { name: "Water Loop", line: "Ring toss, but you tilt to steer", store: "appstore", href: "https://apps.apple.com/in/app/water-ring-hoop/id6800396544", page: "/apps/water-loop" },
   { name: "Cursor Travel", line: "How far your cursor went in real life", store: "appstore", href: "https://apps.apple.com/in/app/cursor-travel/id6807822415?mt=12" },
   { name: "Pen Fight", line: "The last bench sport, on a cliff", store: "appstore", href: "https://apps.apple.com/in/app/pen-fight-ledge/id6804413432" },
   { name: "ScriptFloww", line: "A writing tool with a 7-second reset", store: "appstore", href: "https://apps.apple.com/in/app/scriptfloww/id6807385527" },

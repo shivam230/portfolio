@@ -47,12 +47,20 @@ export function AppRow({ a }: { a: App }) {
       <span className="row-name">{a.name}</span>
       <span className="row-line">{a.line}</span>
       <StoreMark store={a.store} />
-      {a.href && <ArrowUpRight className="row-arrow row-arrow-up" width={16} height={16} />}
+      {a.page ? (
+        <ArrowRight className="row-arrow" width={16} height={16} />
+      ) : (
+        a.href && <ArrowUpRight className="row-arrow row-arrow-up" width={16} height={16} />
+      )}
     </>
   );
   return (
     <li data-row>
-      {a.href ? (
+      {a.page ? (
+        <a className="row row-app" href={a.page}>
+          {inner}
+        </a>
+      ) : a.href ? (
         <a className="row row-app" href={a.href} target="_blank" rel="noopener noreferrer">
           {inner}
         </a>

@@ -8,20 +8,23 @@ import { fx } from "@/lib/fx";
  * /crown reads the hash on load, so it opens straight on Work.
  */
 export const ALL_WORK = "/crown#work";
+export const ALL_APPS = "/crown#apps";
 
 export default function BackLink({
   className,
   children,
   label,
   ref,
+  href = ALL_WORK,
 }: {
   className?: string;
   children: ReactNode;
   label?: string;
   ref?: Ref<HTMLAnchorElement>;
+  href?: string;
 }) {
   return (
-    <a ref={ref} href={ALL_WORK} className={className} aria-label={label} onClick={() => fx("open")}>
+    <a ref={ref} href={href} className={className} aria-label={label} onClick={() => fx("open")}>
       {children}
     </a>
   );
