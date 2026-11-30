@@ -747,29 +747,41 @@ html.js [data-reveal][data-in="true"] {
   opacity: 0.75;
   will-change: transform, opacity;
 }
-.bottom-glow-band {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 200%;
-  height: 100%;
-  background: url("/glow-spectrum.webp") repeat-x left bottom / 50% 100%;
-  will-change: transform;
-  animation: glow-drift 30s linear infinite;
-}
+/*
+ * The drifting spectrum is two screens wide so it can loop. Drawn that wide, Safari
+ * splits the moving layer into tiles and can leave the ones sliding into view blank
+ * (the glow looked cut off from the left). So each layer is drawn at an eighth of
+ * its width and stretched 8× sideways: narrow enough to be painted whole even on a
+ * 2560px screen, and the spectrum is a soft blur, so the stretch looks the same.
+ * Only the width is scaled, so the bottom edge stays pixel-exact. Translate runs
+ * inside the scale, so -50% still moves exactly one screen.
+ */
+.bottom-glow-band,
 .bottom-glow-edge {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 200%;
+  width: 25%;
+  transform-origin: 0 100%;
+  transform: scaleX(8);
+  will-change: transform;
+  animation: glow-drift 30s linear infinite;
+}
+.bottom-glow-band {
+  height: 100%;
+  background: url("/glow-spectrum.webp") repeat-x left bottom / 50% 100%;
+}
+.bottom-glow-edge {
   height: 1px;
   background: url("/glow-spectrum.webp") repeat-x left bottom / 50% 6000%;
   opacity: 0.9;
-  animation: glow-drift 30s linear infinite;
 }
 @keyframes glow-drift {
+  from {
+    transform: scaleX(8);
+  }
   to {
-    transform: translateX(-50%);
+    transform: scaleX(8) translateX(-50%);
   }
 }
 @keyframes glow-breathe {
