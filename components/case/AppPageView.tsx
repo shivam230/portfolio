@@ -1,9 +1,10 @@
 import BackToTop from "@/components/BackToTop";
 import BeamButton from "@/components/BeamButton";
 import { Globe } from "@/components/icons";
-import BackLink, { ALL_APPS } from "@/components/case/BackLink";
+import BackLink from "@/components/case/BackLink";
 import Carousel from "@/components/case/Carousel";
 import Dial from "@/components/case/Dial";
+import NextUp from "@/components/case/NextUp";
 import Reel from "@/components/case/Reel";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
@@ -39,19 +40,16 @@ export default function AppPageView({ app }: { app: AppPage }) {
     { id: "concept", label: "Concept" },
     ...app.chapters.map((c) => ({ id: c.id, label: c.label })),
   ];
-  const external = /^https?:/.test(app.next.href);
   return (
     <div className="cs ap">
-      <Dial chapters={chapters} />
+      <Dial chapters={chapters} back={{ list: "builds", item: app.slug }} />
       <SoundSwitch />
       <main className="cs-main">
         <div className="cs-col">
           {/* Overview */}
           <section id="overview" className="cs-top" aria-labelledby="cs-title">
             <div className="cs-head">
-              <BackLink className="cs-back enter" href={ALL_APPS}>
-                <span aria-hidden="true">←</span> All work
-              </BackLink>
+              <BackLink className="cs-back enter" list="builds" item={app.slug} />
               <div className="cs-titlerow enter" style={{ ["--d" as string]: "60ms" }}>
                 <h1 id="cs-title" className="cs-title">
                   {app.title}
@@ -111,17 +109,7 @@ export default function AppPageView({ app }: { app: AppPage }) {
             </section>
           ))}
 
-          {/* Next */}
-          <section className="cs-next" data-reveal aria-label="Next project">
-            <p className="cs-next-label cs-rise">Next project</p>
-            <a className="cs-next-link cs-rise" href={app.next.href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-              <span className="cs-next-name">{app.next.name}</span>
-              <span className="cs-next-arrow" aria-hidden="true">
-                {external ? "↗" : "→"}
-              </span>
-            </a>
-            <p className="cs-p cs-next-line cs-rise">{app.next.line}</p>
-          </section>
+          <NextUp from={`/apps/${app.slug}`} />
 
           <footer className="footer cs-foot" data-reveal>
             <p>

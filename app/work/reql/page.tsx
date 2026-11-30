@@ -4,13 +4,13 @@ import BeamButton from "@/components/BeamButton";
 import BackLink from "@/components/case/BackLink";
 import Carousel from "@/components/case/Carousel";
 import Dial from "@/components/case/Dial";
+import NextUp from "@/components/case/NextUp";
 import Flipbook from "@/components/case/Flipbook";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
-import { CHAPTERS, GUIDE_PAGES, GUIDE_SECTIONS, MARK_STEPS, PRODUCT, SOCIAL, WEBSITE } from "@/lib/reql";
+import { CHAPTERS, GUIDE_PAGES, GUIDE_SECTIONS, LEDE, MARK_STEPS, PRODUCT, SOCIAL, WEBSITE } from "@/lib/reql";
 import "../case.css";
 
-const LEDE = "An AI regulatory-intelligence platform built for India’s financial institutions.";
 
 export const metadata: Metadata = {
   title: "reql — Shivam Itankar",
@@ -44,16 +44,14 @@ function VisitSite() {
 export default function ReqlCase() {
   return (
     <div className="cs">
-      <Dial chapters={CHAPTERS} />
+      <Dial chapters={CHAPTERS} back={{ list: "work", item: "reql" }} />
       <SoundSwitch />
       <main className="cs-main">
         <div className="cs-col">
           {/* Overview */}
           <section id="overview" className="cs-top" aria-labelledby="cs-title">
             <div className="cs-head">
-              <BackLink className="cs-back enter">
-                <span aria-hidden="true">←</span> All work
-              </BackLink>
+              <BackLink className="cs-back enter" list="work" item="reql" />
               <div className="cs-titlerow enter" style={{ ["--d" as string]: "60ms" }}>
                 <h1 id="cs-title" className="cs-title">
                   reql
@@ -182,19 +180,7 @@ export default function ReqlCase() {
             </div>
           </section>
 
-          {/* Next */}
-          <section className="cs-next" data-reveal aria-label="Next project">
-            <p className="cs-next-label cs-rise">Next project</p>
-            <a className="cs-next-link cs-rise" href="/work/chairside">
-              <span className="cs-next-name">Chairside</span>
-              <span className="cs-next-arrow" aria-hidden="true">
-                →
-              </span>
-            </a>
-            <p className="cs-p cs-next-line cs-rise">
-              A case-record app for dental postgraduates in India, built to keep patient photos out of the gallery.
-            </p>
-          </section>
+          <NextUp from="/work/reql" />
 
           <footer className="footer cs-foot" data-reveal>
             <p>

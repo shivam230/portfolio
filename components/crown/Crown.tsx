@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import Duo from "@/components/Duo";
-import { ArrowRight, ArrowUp, ArrowUpRight, Globe } from "@/components/icons";
+import { ChevronRight, ChevronUp, ChevronUpRight, Globe } from "@/components/icons";
 import {
   IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconPhone, IconX,
   MarkAppStore, MarkAppStoreColor, MarkClaude, MarkFigma, MarkFigmaColor,
   MarkFinalCut, MarkFinalCutColor, MarkGooglePlay, MarkGooglePlayColor,
 } from "@/components/brand";
+import { CROWN_FROM } from "@/components/case/BackLink";
 import { attachDragHaptics, haptic, hapticMode, installHaptics } from "@/lib/haptics";
 import { installSfxUnlock, loadSfxPref, play, setSfxEnabled, sfxState, subscribeSfx, unlockSfx, type SfxName, type SfxState } from "@/lib/sfx";
 
@@ -70,6 +71,23 @@ const fade = (stops: number[], d: number) => {
   return stops[i] + (stops[i + 1] - stops[i]) * (d - i);
 };
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+/*
+ * The URL keeps the spot: /crown#builds/scriptfloww is Builds with ScriptFloww
+ * centred. Pages link back that way, and refresh or the browser's Back land there.
+ */
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+/** A row's key in the URL: its page's slug, or its name for rows that leave the site. */
+const keyOf = (it: CrownItem) => (it.href?.startsWith("/") ? (it.href.split("/").filter(Boolean).pop() ?? "") : slugify(it.name));
+const ALIAS: Record<string, string> = { apps: "builds" }; // the section's old name, for old links
+
+/** Phones: sections whose "Swipe up" has shown this visit. It shows once per section. */
+const HINTS_SEEN = "crown-hints";
+const hintable = () => window.matchMedia("(max-width: 719px) and (hover: none)").matches;
 
 type Metrics = { cy: number; navAx: number; listAx: number; r: number; spacing: number; mobile: boolean };
 
@@ -151,7 +169,8 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   const menuEls = useRef<(HTMLButtonElement | null)[]>([]);
   const menuAnim = useRef({ p: 0, from: 0, to: 0, t0: 0, dur: 0, raf: 0 });
   const headBtn = useRef<HTMLButtonElement>(null);
-  const [hint, setHint] = useState(1); // a new key restarts the hint; the first screen shows it from the start
+  const [hint, setHint] = useState<{ sec: number; key: number } | null>(null);
+  const seenHints = useRef<Set<string> | null>(null);
   const hintEl = useRef<HTMLDivElement>(null);
   const menuSwipe = useRef(0);
 
@@ -249,6 +268,34 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     if (!anim.current.raf) anim.current.raf = requestAnimationFrame(tick);
   }, [tick]);
 
+  const ids = useRef(sections.map((s) => s.id)).current;
+  /** Show "Swipe up" on section i, unless it has shown there already (or it's the last one). */
+  const showHint = useCallback(
+    (i: number) => {
+      if (!hintable()) return;
+      if (!seenHints.current) {
+        try {
+          seenHints.current = new Set(JSON.parse(sessionStorage.getItem(HINTS_SEEN) ?? "[]") as string[]);
+        } catch {
+          seenHints.current = new Set();
+        }
+      }
+      const seen = seenHints.current;
+      if (i >= N - 1 || seen.has(ids[i])) {
+        setHint(null);
+        return;
+      }
+      seen.add(ids[i]);
+      try {
+        sessionStorage.setItem(HINTS_SEEN, JSON.stringify([...seen]));
+      } catch {
+        /* storage blocked: once per page view then */
+      }
+      setHint((h) => ({ sec: i, key: (h?.key ?? 0) + 1 }));
+    },
+    [N, ids],
+  );
+
   const setActive = useCallback(
     (s: number, i: number) => {
       if (anim.current.target[s] === i) return;
@@ -288,7 +335,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       setSec(i);
       setAct((prev) => prev.map((v, j) => (j === i ? idx : v)));
       setTurned(true);
-      setHint((h) => h + 1);
+      showHint(i);
       gate.current.needGap = true;
       gate.current.changedAt = performance.now();
       if (sound === "tick") fx("tick");
@@ -298,7 +345,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     },
     // counts is derived from props and stable for the page's life
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [N, kick],
+    [N, kick, showHint],
   );
 
   /** Discrete step (keys): turn one row, or move section at the ends. */
@@ -385,7 +432,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     };
   }, [setMenuOpen]);
 
-  // Layout, first paint, and a deep link like /crown#apps.
+  // Layout, first paint, and a deep link like /crown#builds/scriptfloww.
   useLayoutEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.documentElement.classList.add("crown-mode");
@@ -397,14 +444,21 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       paint();
     };
     onResize();
-    const hash = window.location.hash.slice(1);
-    const at = sections.findIndex((s) => s.id === hash);
+    const [hid = "", hkey = ""] = window.location.hash.slice(1).split("/");
+    const at = sections.findIndex((s) => s.id === (ALIAS[hid] ?? hid));
     if (at > 0) {
       secRef.current = at;
       anim.current.navPos = anim.current.navTarget = at;
       setSec(at);
+      // …and the row the visitor was on
+      const row = hkey ? sections[at].items.findIndex((it) => keyOf(it) === decodeURIComponent(hkey)) : -1;
+      if (row > 0) {
+        anim.current.target[at] = anim.current.pos[at] = row;
+        setAct((prev) => prev.map((v, j) => (j === at ? row : v)));
+      }
       paint();
     }
+    showHint(secRef.current);
     setReady(true);
     window.addEventListener("resize", onResize);
     return () => {
@@ -415,6 +469,27 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paint]);
+
+  /** Write the spot into the URL without adding history: #section/row, or nothing on Intro. */
+  const syncHash = useCallback(
+    (s: number, i: number) => {
+      const it = sections[s].items[i];
+      const hash = s === 0 ? "" : `#${sections[s].id}${it ? `/${keyOf(it)}` : ""}`;
+      if (window.location.hash === hash) return;
+      try {
+        window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
+      } catch {
+        /* Safari rate-limits replaceState; the next settle writes it */
+      }
+    },
+    [sections],
+  );
+  // Once the crown settles on a row. Debounced: a fast spin shouldn't write on every row.
+  useEffect(() => {
+    if (!ready) return;
+    const t = window.setTimeout(() => syncHash(sec, act[sec]), 250);
+    return () => window.clearTimeout(t);
+  }, [ready, sec, act, syncHash]);
 
   // On phones the active row's details wrap below its name: make room under it.
   useLayoutEffect(() => {
@@ -948,8 +1023,8 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                             <Mark m={it.mark} />
                           </span>
                         )}
-                        {it.arrow === "right" && <ArrowRight className="cr-arrow" width={18} height={18} />}
-                        {it.arrow === "upright" && <ArrowUpRight className="cr-arrow" width={18} height={18} />}
+                        {it.arrow === "right" && <ChevronRight className="cr-arrow" width={18} height={18} />}
+                        {it.arrow === "upright" && <ChevronUpRight className="cr-arrow" width={18} height={18} />}
                       </span>
                     </>
                   );
@@ -969,7 +1044,18 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                       if (act[si] !== i) {
                         e.preventDefault();
                         setActive(si, i);
-                      } else if (it.href) fx("open");
+                      } else if (it.href) {
+                        fx("open");
+                        // Back from the page lands here: on this section, on this row.
+                        syncHash(si, i);
+                        if (it.href.startsWith("/")) {
+                          try {
+                            sessionStorage.setItem(CROWN_FROM, JSON.stringify({ sec: s.id, key: keyOf(it) }));
+                          } catch {
+                            /* the page's own list then */
+                          }
+                        }
+                      }
                     },
                   };
                   return (
@@ -1018,7 +1104,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                   , Pune
                 </p>
                 <button type="button" className="to-top cr-to-top" onClick={() => goSection(0)}>
-                  Back to top <ArrowUp width={12} height={12} sw={1.5} />
+                  Back to top <ChevronUp width={12} height={12} sw={1.5} />
                 </button>
               </footer>
             )}
@@ -1033,13 +1119,12 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
         <span className="cr-hint-touch">Swipe to turn</span>
       </p>
 
-      {/* Phones: "Swipe up" for 3s on every screen that has one after it, bobbing like the
-          lock screen's. A new key restarts it each time a section comes in. */}
-      {sec < N - 1 && (
-        <div className="cr-swipe" key={hint} ref={hintEl} data-gone={menu || undefined} aria-hidden="true">
+      {/* Phones: "Swipe up" for 3s, floating like the lock screen's, the first time each
+          section comes in this visit (not on the last one: nothing comes after it). */}
+      {hint?.sec === sec && (
+        <div className="cr-swipe" key={hint.key} ref={hintEl} data-gone={menu || undefined} aria-hidden="true">
           <span className="cr-swipe-life">
             <span className="cr-swipe-label">Swipe up</span>
-            <i className="cr-swipe-bar" />
           </span>
         </div>
       )}

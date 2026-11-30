@@ -499,8 +499,8 @@ span.cr-item[data-active] {
   }
 }
 
-/* Phones: "Swipe up" for 3s each time a section comes in, bobbing like the lock
-   screen's. It replaces the first-visit "Swipe to turn". */
+/* Phones: "Swipe up" for 3s the first time each section comes in, floating like
+   the lock screen's. It replaces the first-visit "Swipe to turn". */
 @media (max-width: 719px) and (hover: none) {
   .cr-hint {
     display: none;
@@ -521,58 +521,45 @@ span.cr-item[data-active] {
   opacity: 0;
 }
 .cr-swipe-life {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  display: block;
   opacity: 0;
-  animation: cr-swipe-life 3s linear 280ms forwards;
+  animation: cr-swipe-life 3s ease-in-out 280ms forwards;
 }
+/* A slow float: up and back down twice, eased in and out like a sine wave */
 .cr-swipe-label {
+  display: block;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.2px;
   color: var(--text-2);
-  animation: cr-bob 1.3s var(--ease-move) 380ms 2;
-}
-/* the bar trails the label by a beat, like a soft spring */
-.cr-swipe-bar {
-  display: block;
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--text-2);
-  opacity: 0.6;
-  animation: cr-bob 1.3s var(--ease-move) 440ms 2;
+  animation: cr-float 1.5s cubic-bezier(0.37, 0, 0.63, 1) 280ms 2;
 }
 @keyframes cr-swipe-life {
   0% {
     opacity: 0;
   }
-  8% {
+  16% {
     opacity: 1;
   }
-  88% {
+  84% {
     opacity: 1;
   }
   100% {
     opacity: 0;
   }
 }
-@keyframes cr-bob {
+@keyframes cr-float {
   0%,
-  70%,
   100% {
     transform: translateY(0);
   }
-  35% {
-    transform: translateY(-8px);
+  50% {
+    transform: translateY(-6px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cr-swipe-label,
-  .cr-swipe-bar {
+  .cr-swipe-label {
     animation: none;
   }
   .cr-mhead-chev,

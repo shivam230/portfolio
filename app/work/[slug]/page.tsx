@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BookCall from "@/components/BookCall";
 import EmailButton from "@/components/EmailButton";
-import { ArrowLeft, ArrowUpRight } from "@/components/icons";
+import { ChevronLeft, ChevronUpRight } from "@/components/icons";
 import { projects } from "@/lib/data";
 
 export function generateStaticParams() {
@@ -26,7 +26,7 @@ export default async function Case({ params }: { params: Promise<{ slug: string 
       <div className="col">
         <div className="hero">
           <a className="back enter" href="/#work">
-            <ArrowLeft width={14} height={14} /> All work
+            <ChevronLeft width={14} height={14} /> All work
           </a>
           <div className="intro">
             <h1 className="h1 enter" style={{ ["--d" as string]: "60ms" }}>{p.name}</h1>
@@ -44,7 +44,7 @@ export default async function Case({ params }: { params: Promise<{ slug: string 
                 <a className="link" href={p.link.href} target="_blank" rel="noopener noreferrer">
                   {p.link.label}
                 </a>{" "}
-                <ArrowUpRight width={12} height={12} style={{ display: "inline", color: "var(--text-3)" }} />
+                <ChevronUpRight width={12} height={12} style={{ display: "inline", color: "var(--text-3)" }} />
               </p>
             )}
           </div>

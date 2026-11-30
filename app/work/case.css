@@ -91,14 +91,16 @@
 .cs-back {
   align-self: flex-start;
   display: inline-flex;
-  gap: 4px;
+  align-items: center;
+  gap: 2px;
   font-size: 14px;
   line-height: 20px;
   color: var(--text-3);
   transition: color 150ms ease;
 }
 .cs-back span {
-  display: inline-block;
+  display: inline-flex;
+  margin-left: -3px; /* the chevron's own padding: keep the label on the column edge's optical line */
   transition: transform 220ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -698,8 +700,8 @@ html.viewer-open {
 .cs-next-link {
   align-self: flex-start;
   display: inline-flex;
-  align-items: baseline;
-  gap: 16px;
+  align-items: center;
+  gap: 8px;
 }
 .cs-next-name {
   font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
@@ -709,8 +711,8 @@ html.viewer-open {
   color: var(--text-1);
 }
 .cs-next-arrow {
-  font-size: 32px;
-  line-height: 52px;
+  flex: none;
+  margin-top: 4px; /* sits on the name's x-height, not its line box */
   color: var(--text-3);
   transition:
     transform 260ms var(--ease-out),
@@ -737,8 +739,8 @@ html.viewer-open {
     letter-spacing: -1.2px;
   }
   .cs-next-arrow {
-    font-size: 26px;
-    line-height: 40px;
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -805,8 +807,10 @@ html.viewer-open {
 /* The arrow hangs outside the column so "All work" lines up with the chapters */
 .dial-arrow {
   position: absolute;
+  top: 3px;
   right: 100%;
-  margin-right: 4px;
+  display: flex;
+  margin-right: 2px;
 }
 
 /* ——— Sound switch (same as /crown) ——— */

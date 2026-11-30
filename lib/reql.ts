@@ -8,6 +8,8 @@ import type { Shot } from "./case";
 
 export type { Shot };
 
+export const LEDE = "An AI regulatory-intelligence platform built for India’s financial institutions.";
+
 export const CHAPTERS = [
   { id: "overview", label: "Overview" },
   { id: "brief", label: "Brief" },

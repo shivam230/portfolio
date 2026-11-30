@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp } from "./icons";
+import { ChevronUp } from "./icons";
 
 export default function BackToTop() {
   return (
@@ -12,7 +12,7 @@ export default function BackToTop() {
         window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       }}
     >
-      Back to top <ArrowUp width={12} height={12} sw={1.5} />
+      Back to top <ChevronUp width={12} height={12} sw={1.5} />
     </button>
   );
 }

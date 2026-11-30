@@ -55,6 +55,10 @@ export type App = {
 };
 
 // Every app opens its detail page; Chairside's is its case study.
+/** One line under a section's name where the site points to the section itself (the Next block after a list's last page). */
+export const BUILDS_LINE = "Apps and experiments I ship off the clock.";
+export const FILM_LINE = "I shoot, edit, direct and script.";
+
 export const apps: App[] = [
   { name: "Chairside", line: "Dental photos that file themselves to Drive", store: "playstore", href: "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside", page: "/work/chairside" },
   { name: "Wind Chime", line: "A wind chime that lives on your desktop", store: "appstore", href: "https://apps.apple.com/in/app/windchime-widget/id6798361376?mt=12", page: "/apps/wind-chime" },

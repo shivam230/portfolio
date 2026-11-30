@@ -1,4 +1,4 @@
-import { ArrowLeft } from "@/components/icons";
+import { ChevronLeft } from "@/components/icons";
 
 export default function NotFound() {
   return (
@@ -10,7 +10,7 @@ export default function NotFound() {
             This page took the day off.
           </p>
           <a className="back enter" href="/" style={{ ["--d" as string]: "140ms" }}>
-            <ArrowLeft width={14} height={14} /> Back home
+            <ChevronLeft width={14} height={14} /> Back home
           </a>
         </div>
       </div>

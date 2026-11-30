@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fx, prefersReducedMotion } from "@/lib/fx";
-import BackLink from "./BackLink";
+import BackLink, { type BackList } from "./BackLink";
 
 /*
  * The chapters dial: the /crown wheel, listing this page's chapters.
  * The write-up scrolls normally; as you read, the dial turns so the chapter
  * you're in sits straight at the vertical centre, with a tick as each arrives.
  * Click a chapter, or scroll over the dial, to glide straight to it.
- * "← All work" rides one notch above Overview but is never the active row:
+ * "All work" (or "All builds") rides one notch above Overview but is never the active row:
  * the wheel stops at Overview. It turns away and fades like any row.
  */
 
@@ -25,7 +25,14 @@ const fade = (d: number) => {
   return FADE[i] + (FADE[i + 1] - FADE[i]) * (d - i);
 };
 
-export default function Dial({ chapters }: { chapters: readonly { id: string; label: string }[] }) {
+export default function Dial({
+  chapters,
+  back,
+}: {
+  chapters: readonly { id: string; label: string }[];
+  /** Where "All work" / "All builds" returns to: the list on /crown and this page's row in it. */
+  back: { list: BackList; item: string };
+}) {
   const root = useRef<HTMLElement>(null);
   const els = useRef<(HTMLElement | null)[]>([]);
   const N = chapters.length; // rows 1..N are chapters; row 0 is All work
@@ -252,12 +259,13 @@ export default function Dial({ chapters }: { chapters: readonly { id: string; la
   if (!host) return null;
   return createPortal(
     <nav className="dial" ref={root} aria-label="Chapters">
-      <BackLink className="dial-row dial-back" ref={(el) => void (els.current[0] = el)}>
-        <span className="dial-arrow" aria-hidden="true">
-          ←
-        </span>
-        All work
-      </BackLink>
+      <BackLink
+        className="dial-row dial-back"
+        arrowClassName="dial-arrow"
+        list={back.list}
+        item={back.item}
+        ref={(el) => void (els.current[0] = el)}
+      />
       {chapters.map((c, i) => (
         <button
           key={c.id}

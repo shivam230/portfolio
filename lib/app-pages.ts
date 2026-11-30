@@ -1,7 +1,7 @@
 /*
  * Every app page under /apps/[slug], from Figma (Visualsby_shivam › Portfolio ›
  * Section 2: v9–v17 · App page). One template: a reel in the hero, Concept and
- * Platform, one or two chapters with a carousel, then the next app.
+ * Platform, one or two chapters with a carousel, then the next page (lib/sequence).
  */
 import type { Shot } from "./case";
 
@@ -29,7 +29,6 @@ export type AppPage = {
   platform: Mark[] | string;
   reel: { src: string; poster: string; w: number; h: number; instagram?: string };
   chapters: Chapter[];
-  next: { name: string; line: string; href: string };
 };
 
 const APP_STORE = {
@@ -111,7 +110,6 @@ export const APP_PAGES: AppPage[] = [
         ]),
       },
     ],
-    next: { name: "Cursor Travel", line: "How far your cursor went in real life.", href: "/apps/cursor-travel" },
   },
   {
     slug: "wind-chime",
@@ -137,7 +135,6 @@ export const APP_PAGES: AppPage[] = [
         ]),
       },
     ],
-    next: { name: "Water Loop Game", line: "Ring toss, but you tilt to steer.", href: "/apps/water-loop" },
   },
   {
     slug: "cursor-travel",
@@ -163,7 +160,6 @@ export const APP_PAGES: AppPage[] = [
         ]),
       },
     ],
-    next: { name: "Pen Fight", line: "The last bench sport, on a cliff.", href: "/apps/pen-fight" },
   },
   {
     slug: "pen-fight",
@@ -190,7 +186,6 @@ export const APP_PAGES: AppPage[] = [
         ]),
       },
     ],
-    next: { name: "ScriptFloww", line: "A writing tool with a 7-second reset.", href: "/apps/scriptfloww" },
   },
   {
     slug: "scriptfloww",
@@ -217,7 +212,6 @@ export const APP_PAGES: AppPage[] = [
         ]),
       },
     ],
-    next: { name: "Commit Font", line: "Type a word, get a year of contributions that spells it.", href: "/apps/commit-font" },
   },
   {
     slug: "commit-font",
@@ -242,7 +236,6 @@ export const APP_PAGES: AppPage[] = [
         ]),
       },
     ],
-    next: { name: "Stamp Font", line: "A postage stamp alphabet.", href: "/apps/stamp-font" },
   },
   {
     slug: "stamp-font",
@@ -268,7 +261,6 @@ export const APP_PAGES: AppPage[] = [
         ]),
       },
     ],
-    next: { name: "PSP Spidey", line: "An old PSP turned desk buddy.", href: "/apps/psp-spidey" },
   },
   {
     slug: "psp-spidey",
@@ -296,7 +288,6 @@ export const APP_PAGES: AppPage[] = [
         ]),
       },
     ],
-    next: { name: "Clock It", line: "Count your “clock it”s in 30 seconds.", href: "/apps/clock-it" },
   },
   {
     slug: "clock-it",
@@ -323,7 +314,6 @@ export const APP_PAGES: AppPage[] = [
         ]),
       },
     ],
-    next: { name: "Chairside", line: "Dental photos that file themselves to Drive.", href: "/work/chairside" },
   },
 ];
 

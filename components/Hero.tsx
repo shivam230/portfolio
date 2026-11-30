@@ -23,7 +23,7 @@ function Words({ text, from = 0 }: { text: string; from?: number }) {
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /** The intro block: identity, headline, lede, client strip and CTAs. Shared by / and /crown. */
-export default function Hero({ appsHref = "#apps", filmHref = "#film" }: { appsHref?: string; filmHref?: string }) {
+export default function Hero({ appsHref = "#builds", filmHref = "#film" }: { appsHref?: string; filmHref?: string }) {
   const line1 = "I take SaaS products";
   const line2 = "from logo to launch.";
   return (

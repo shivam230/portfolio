@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Crown, { type CrownItem, type CrownMark, type CrownSection } from "@/components/crown/Crown";
 import Hero from "@/components/Hero";
-import { apps, EMAIL, films, PHONE, projects, services, socials } from "@/lib/data";
+import { apps, EMAIL, FILM_LINE, films, PHONE, projects, services, socials } from "@/lib/data";
 import "./crown.css";
 
 export const metadata: Metadata = {
@@ -20,8 +20,8 @@ export default function CrownPage() {
       items: projects.map((p) => ({ name: p.name, href: `/work/${p.slug}`, pills: p.services, year: p.year, arrow: "right" })),
     },
     {
-      id: "apps",
-      label: "Apps",
+      id: "builds",
+      label: "Builds",
       items: apps.map(
         (a): CrownItem => ({
           name: a.name,
@@ -37,7 +37,7 @@ export default function CrownPage() {
       id: "film",
       label: "Film",
       items: [
-        { name: "@visualsby_shivam", line: "I shoot, edit, direct and script.", href: socials.instagram, external: true, mark: "instagram", arrow: "upright" },
+        { name: "@visualsby_shivam", line: FILM_LINE, href: socials.instagram, external: true, mark: "instagram", arrow: "upright" },
       ],
       thumbs: films.filter((f) => f.thumb).map((f) => ({ href: f.href, src: f.thumb!, alt: f.alt })),
     },

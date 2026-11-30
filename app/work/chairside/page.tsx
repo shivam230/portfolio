@@ -4,6 +4,7 @@ import BeamButton from "@/components/BeamButton";
 import BackLink from "@/components/case/BackLink";
 import Carousel from "@/components/case/Carousel";
 import Dial from "@/components/case/Dial";
+import NextUp from "@/components/case/NextUp";
 import Flipbook from "@/components/case/Flipbook";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
@@ -107,16 +108,14 @@ function VisitSite() {
 export default function ChairsideCase() {
   return (
     <div className="cs ch">
-      <Dial chapters={CHAPTERS} />
+      <Dial chapters={CHAPTERS} back={{ list: "work", item: "chairside" }} />
       <SoundSwitch />
       <main className="cs-main">
         <div className="cs-col">
           {/* Overview */}
           <section id="overview" className="cs-top" aria-labelledby="cs-title">
             <div className="cs-head">
-              <BackLink className="cs-back enter">
-                <span aria-hidden="true">←</span> All work
-              </BackLink>
+              <BackLink className="cs-back enter" list="work" item="chairside" />
               <Highlight />
               <div className="cs-titlerow enter" style={{ ["--d" as string]: "60ms" }}>
                 <h1 id="cs-title" className="cs-title">
@@ -303,19 +302,7 @@ export default function ChairsideCase() {
             </div>
           </section>
 
-          {/* Next */}
-          <section className="cs-next" data-reveal aria-label="Next project">
-            <p className="cs-next-label cs-rise">Next project</p>
-            <a className="cs-next-link cs-rise" href="/work/foyr-manage">
-              <span className="cs-next-name">Foyr Manage</span>
-              <span className="cs-next-arrow" aria-hidden="true">
-                →
-              </span>
-            </a>
-            <p className="cs-p cs-next-line cs-rise">
-              Launch site for Foyr’s agentic project management platform for interior designers.
-            </p>
-          </section>
+          <NextUp from="/work/chairside" />
 
           <footer className="footer cs-foot" data-reveal>
             <p>

@@ -23,34 +23,6 @@ function Stroke({ children, sw = 1.5, ...p }: P & { sw?: number }) {
 
 const nss = { vectorEffect: "non-scaling-stroke" as const };
 
-export const ArrowRight = (p: P & { sw?: number }) => (
-  <Stroke {...p}>
-    <path {...nss} d="M5 12h14" />
-    <path {...nss} d="m13 6 6 6-6 6" />
-  </Stroke>
-);
-
-export const ArrowUpRight = (p: P & { sw?: number }) => (
-  <Stroke {...p}>
-    <path {...nss} d="M7 7h10v10" />
-    <path {...nss} d="M7 17 17 7" />
-  </Stroke>
-);
-
-export const ArrowUp = (p: P & { sw?: number }) => (
-  <Stroke {...p}>
-    <path {...nss} d="m5 12 7-7 7 7" />
-    <path {...nss} d="M12 19V5" />
-  </Stroke>
-);
-
-export const ArrowLeft = (p: P & { sw?: number }) => (
-  <Stroke {...p}>
-    <path {...nss} d="M19 12H5" />
-    <path {...nss} d="m11 18-6-6 6-6" />
-  </Stroke>
-);
-
 export const Copy = (p: P & { sw?: number }) => (
   <Stroke {...p}>
     <rect {...nss} width="13" height="13" x="9" y="9" rx="2" />
@@ -81,6 +53,19 @@ export const ChevronLeft = (p: P & { sw?: number }) => (
 export const ChevronRight = (p: P & { sw?: number }) => (
   <Stroke {...p}>
     <path {...nss} d="m9 18 6-6-6-6" />
+  </Stroke>
+);
+
+export const ChevronUp = (p: P & { sw?: number }) => (
+  <Stroke {...p}>
+    <path {...nss} d="m6 15 6-6 6 6" />
+  </Stroke>
+);
+
+/** For links that leave the site: ChevronRight turned to point up and out. */
+export const ChevronUpRight = (p: P & { sw?: number }) => (
+  <Stroke {...p}>
+    <path {...nss} d="M5.6 9.9h8.5v8.5" />
   </Stroke>
 );
 

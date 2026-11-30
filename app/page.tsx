@@ -7,7 +7,7 @@ import Duo from "@/components/Duo";
 import {
   IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconPhone, IconX,
 } from "@/components/brand";
-import { apps, EMAIL, PHONE, projects, services, socials } from "@/lib/data";
+import { apps, EMAIL, FILM_LINE, PHONE, projects, services, socials } from "@/lib/data";
 
 /**
  * Section title split into words, so each word can blur in on reveal
@@ -48,10 +48,10 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* ——— Apps ——— */}
-        <section id="apps" className="section" data-reveal aria-labelledby="apps-h">
-          <Title id="apps-h" text="Apps & Experiments" />
-          <ul className="list" aria-label="Apps and experiments">
+        {/* ——— Builds ——— */}
+        <section id="builds" className="section" data-reveal aria-labelledby="builds-h">
+          <Title id="builds-h" text="Builds" />
+          <ul className="list" aria-label="Builds">
             {apps.map((a) => (
               <AppRow key={a.name} a={a} />
             ))}
@@ -61,7 +61,7 @@ export default function Home() {
         {/* ——— Film ——— */}
         <section id="film" className="section" data-reveal aria-labelledby="film-h">
           <Title id="film-h" text="Film" />
-          <p className="body">I shoot, edit, direct and script.</p>
+          <p className="body">{FILM_LINE}</p>
           <ul className="list" aria-label="Film">
             <AppRow a={{ name: "@visualsby_shivam", line: "Reels, vlogs and brand films", store: "instagram", href: socials.instagram }} />
           </ul>

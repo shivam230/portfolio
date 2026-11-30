@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { App, Project } from "@/lib/data";
 import Duo from "./Duo";
 import { MarkAppStore, MarkAppStoreColor, MarkGooglePlay, MarkGooglePlayColor, IconInstagram, IconInstagramColor } from "./brand";
-import { ArrowRight, ArrowUpRight, Globe } from "./icons";
+import { ChevronRight, ChevronUpRight, Globe } from "./icons";
 
 export function ProjectRow({ p }: { p: Project }) {
   return (
@@ -18,7 +18,7 @@ export function ProjectRow({ p }: { p: Project }) {
         </span>
         <span className="row-fill" />
         <span className="row-year">{p.year}</span>
-        <ArrowRight className="row-arrow" width={16} height={16} />
+        <ChevronRight className="row-arrow" width={16} height={16} />
         <span className="sr-only">: {p.services.join(", ")}</span>
       </a>
     </li>
@@ -48,9 +48,9 @@ export function AppRow({ a }: { a: App }) {
       <span className="row-line">{a.line}</span>
       <StoreMark store={a.store} />
       {a.page ? (
-        <ArrowRight className="row-arrow" width={16} height={16} />
+        <ChevronRight className="row-arrow" width={16} height={16} />
       ) : (
-        a.href && <ArrowUpRight className="row-arrow row-arrow-up" width={16} height={16} />
+        a.href && <ChevronUpRight className="row-arrow row-arrow-up" width={16} height={16} />
       )}
     </>
   );
