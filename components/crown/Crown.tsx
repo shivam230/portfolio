@@ -24,7 +24,8 @@ export type CrownItem = {
   line?: string;
   pills?: string[];
   year?: string;
-  mark?: CrownMark;
+  /** Store or brand mark(s) beside the details, in order */
+  mark?: CrownMark | CrownMark[];
   arrow?: "right" | "upright";
 };
 
@@ -1046,11 +1047,11 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                           </span>
                         )}
                         {it.year && <span className="cr-year">{it.year}</span>}
-                        {it.mark && (
-                          <span className="cr-mark" aria-hidden="true">
-                            <Mark m={it.mark} />
+                        {(Array.isArray(it.mark) ? it.mark : it.mark ? [it.mark] : []).map((m) => (
+                          <span className="cr-mark" aria-hidden="true" key={m}>
+                            <Mark m={m} />
                           </span>
-                        )}
+                        ))}
                         {it.arrow === "right" && <ChevronRight className="cr-arrow" width={18} height={18} />}
                         {it.arrow === "upright" && <ArrowUpRight className="cr-arrow" width={18} height={18} />}
                       </span>

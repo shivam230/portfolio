@@ -1,7 +1,7 @@
 /*
  * The reql case study: chapters for the dial, and every piece of media on the page.
  * Media were exported from the Figma case study (Visualsby_shivam › Portfolio ›
- * v6 · Case study — reql · A) at 2–3× and the brand guidelines PDF, page by page.
+ * v6 · Case study - reql · A) at 2–3× and the brand guidelines PDF, page by page.
  */
 
 import { wideSrcSet, type Shot } from "./case";

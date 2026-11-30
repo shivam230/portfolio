@@ -125,6 +125,12 @@
 .cs-visit {
   flex: none;
 }
+/* Two of them side by side (Chairside: Play Store and App Store) */
+.cs-ctas {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
 .cs-meta {
   gap: 6px;
 }

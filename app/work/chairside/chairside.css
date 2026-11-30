@@ -1,6 +1,6 @@
 /* ————————————————————————————————————————————————
    Chairside case study. Shares case.css with reql; these are the parts only
-   Chairside has. Mirrors Figma › Portfolio › v7 · Case study — Chairside.
+   Chairside has. Mirrors Figma › Portfolio › v7 · Case study - Chairside.
    ———————————————————————————————————————————————— */
 
 .ch {
@@ -167,26 +167,31 @@
   width: 32.3cqw;
   height: auto;
 }
-.ch-play {
+/* Both store badges, side by side where the Play badge sat */
+.ch-stores {
   position: absolute;
   left: 50%;
   top: 82.6%;
   z-index: 3;
+  display: flex;
+  gap: max(1.4cqw, 8px);
+  transform: translateX(-50%);
+}
+.ch-store {
   width: max(19.3cqw, 128px);
   border-radius: 10px;
-  transform: translateX(-50%);
   -webkit-tap-highlight-color: transparent;
   transition: transform 160ms var(--ease-out);
 }
-.ch-play img {
+.ch-store img {
   display: block;
   width: 100%;
   height: auto;
 }
-.ch-play:active {
-  transform: translateX(-50%) scale(0.97);
+.ch-store:active {
+  transform: scale(0.97);
 }
-.ch-play:focus-visible {
+.ch-store:focus-visible {
   outline: 2px solid var(--ch-paper);
   outline-offset: 3px;
 }
@@ -194,7 +199,7 @@
   .ch-hero-lockup {
     width: 44cqw;
   }
-  .ch-play {
+  .ch-stores {
     top: auto;
     bottom: 7%;
   }
@@ -386,5 +391,16 @@
   .ch-hl-tag::after {
     animation: none;
     display: none;
+  }
+}
+
+/* Phones: the title takes the full width and the two store buttons sit under it */
+@media (max-width: 639px) {
+  .ch .cs-titlerow {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+  .ch .cs-title {
+    flex-basis: 100%;
   }
 }

@@ -7,7 +7,7 @@ export const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL
   : "http://localhost:3000";
 
 export const NAME = "Shivam Itankar";
-export const TITLE = "Shivam Itankar — Creative Design Engineer";
+export const TITLE = "Shivam Itankar - Creative Design Engineer";
 export const DESCRIPTION =
   "I take SaaS products from logo to launch. Brand design, product design and development, from Pune. Off the clock, I ship my own apps and shoot films.";
 export const TWITTER = "@ShivamItankar02";

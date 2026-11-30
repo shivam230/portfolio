@@ -20,7 +20,7 @@ const HERO = heroSlidesMixed(PRODUCT, SOCIAL, WEBSITE);
 
 export const metadata: Metadata = pageMeta({
   path: "/work/reql",
-  title: "reql — Shivam Itankar",
+  title: "reql - Shivam Itankar",
   description: `${LEDE} Branding, website and product design.`,
   card: LEDE,
   image: "/og/reql.jpg",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Crown, { type CrownItem, type CrownMark, type CrownSection } from "@/components/crown/Crown";
+import Crown, { type CrownItem, type CrownSection } from "@/components/crown/Crown";
 import Hero from "@/components/Hero";
 import { apps, EMAIL, FILM_LINE, films, PHONE, projects, services, socials } from "@/lib/data";
 import { personJsonLd } from "@/lib/site";
@@ -28,7 +28,7 @@ export default function Home() {
           line: a.line,
           href: a.page ?? a.href,
           external: !a.page,
-          mark: (a.store ?? undefined) as CrownMark | undefined,
+          mark: (a.stores ?? a.store ?? undefined) as CrownItem["mark"],
           arrow: a.page ? "right" : a.href ? "upright" : undefined,
         }),
       ),
@@ -46,11 +46,11 @@ export default function Home() {
       id: "contact",
       label: "Contact",
       items: [
-        { name: "Email", line: EMAIL, href: `mailto:${EMAIL}`, mark: "email", arrow: "upright" },
-        { name: "Phone", line: PHONE.display, href: PHONE.href, mark: "phone", arrow: "upright" },
-        { name: "LinkedIn", line: "Shivam Itankar", href: socials.linkedin, external: true, mark: "linkedin", arrow: "upright" },
-        { name: "Instagram", line: "@visualsby_shivam", href: socials.instagram, external: true, mark: "instagram", arrow: "upright" },
-        { name: "X", line: "@ShivamItankar02", href: socials.x, external: true, mark: "x", arrow: "upright" },
+        { name: "Email", line: EMAIL, href: `mailto:${EMAIL}`, arrow: "upright" },
+        { name: "Phone", line: PHONE.display, href: PHONE.href, arrow: "upright" },
+        { name: "LinkedIn", line: "Shivam Itankar", href: socials.linkedin, external: true, arrow: "upright" },
+        { name: "Instagram", line: "@visualsby_shivam", href: socials.instagram, external: true, arrow: "upright" },
+        { name: "X", line: "@ShivamItankar02", href: socials.x, external: true, arrow: "upright" },
       ],
     },
   ];

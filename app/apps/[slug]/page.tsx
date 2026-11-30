@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!a) return {};
   return pageMeta({
     path: `/apps/${a.slug}`,
-    title: `${a.title} — Shivam Itankar`,
+    title: `${a.title} - Shivam Itankar`,
     description: `${a.lede} ${a.concept}`,
     card: a.lede,
     image: `/og/apps/${a.slug}.jpg`,

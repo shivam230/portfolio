@@ -1,7 +1,7 @@
 /*
  * The Chairside case study: chapters for the dial, links, and every piece of
  * media on the page. Media were exported from Figma (Visualsby_shivam ›
- * Portfolio › v7 · Case study — Chairside, and the ChairSide file itself).
+ * Portfolio › v7 · Case study - Chairside, and the ChairSide file itself).
  */
 import type { Shot } from "./case";
 
@@ -15,7 +15,8 @@ export const CHAPTERS = [
   { id: "pitch", label: "Pitch" },
 ] as const;
 
-export const PLAY_URL = "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside";
+export const PLAY_URL = "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside&pcampaignid=web_share";
+export const APP_STORE_URL = "https://apps.apple.com/app/chairside-dental-records/id6825776560";
 /** The Chairside site (support, privacy, terms); the pitch deck points here too. */
 export const SITE_URL = "https://shivam230.github.io/chairside-site/";
 

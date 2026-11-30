@@ -12,6 +12,7 @@ import { socials } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
 import { heroSlides } from "@/lib/hero-slides";
 import {
+  APP_STORE_URL,
   CHAPTERS,
   DECK,
   DECK_SECTIONS,
@@ -20,7 +21,6 @@ import {
   PLAY,
   PLAY_URL,
   SCREENS,
-  SITE_URL,
   SOCIAL,
   SWATCHES,
 } from "@/lib/chairside";
@@ -32,7 +32,7 @@ const HERO = heroSlides(SCREENS, PLAY, SOCIAL, DECK);
 
 export const metadata: Metadata = pageMeta({
   path: "/work/chairside",
-  title: "Chairside — Shivam Itankar",
+  title: "Chairside - Shivam Itankar",
   description: `${LEDE} Branding, product design and development.`,
   card: LEDE,
   image: "/og/chairside.jpg",
@@ -105,11 +105,17 @@ function Highlight() {
   );
 }
 
-function VisitSite() {
+/** Chairside is on both stores: one button each, Play Store first. */
+function StoreLinks() {
   return (
-    <BeamButton className="cs-visit" href={SITE_URL} external>
-      Visit Website
-    </BeamButton>
+    <div className="cs-ctas">
+      <BeamButton href={PLAY_URL} external>
+        Play Store
+      </BeamButton>
+      <BeamButton href={APP_STORE_URL} external>
+        App Store
+      </BeamButton>
+    </div>
   );
 }
 
@@ -129,7 +135,7 @@ export default function ChairsideCase() {
                 <h1 id="cs-title" className="cs-title">
                   Chairside
                 </h1>
-                <VisitSite />
+                <StoreLinks />
               </div>
               <p className="cs-p enter" style={{ ["--d" as string]: "140ms" }}>
                 {LEDE}
@@ -145,9 +151,14 @@ export default function ChairsideCase() {
             </div>
             <HeroShow className="tile cs-hero ch-hero enter" style={{ ["--d" as string]: "280ms" }} slides={HERO}>
               <Lockup className="ch-hero-lockup" />
-              <a className="ch-play" href={PLAY_URL} target="_blank" rel="noopener noreferrer">
-                <img src="/work/chairside/brand/google-play-badge.webp" width={162} height={54} alt="Live on Google Play" />
-              </a>
+              <div className="ch-stores">
+                <a className="ch-store" href={PLAY_URL} target="_blank" rel="noopener noreferrer">
+                  <img src="/work/chairside/brand/google-play-badge.webp" width={162} height={54} alt="Live on Google Play" />
+                </a>
+                <a className="ch-store" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
+                  <img src="/work/chairside/brand/app-store-badge.svg" width={162} height={54} alt="Download on the App Store" />
+                </a>
+              </div>
             </HeroShow>
           </section>
 

@@ -375,7 +375,7 @@ html.js [data-reveal][data-in="true"] {
   }
 }
 
-/* Links: a weight up, no underline until hover — then it draws in from the left
+/* Links: a weight up, no underline until hover - then it draws in from the left
    and retracts to the right when the pointer leaves. */
 .link {
   color: var(--text-1);

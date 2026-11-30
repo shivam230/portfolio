@@ -1,7 +1,7 @@
 /*
  * The Foyr Manage case study: chapters for the dial, links, and every piece of
  * media on the page. Media were exported from Figma (Visualsby_shivam ›
- * Portfolio › v8 · Case study — Foyr Manage).
+ * Portfolio › v8 · Case study - Foyr Manage).
  */
 import { wideSrcSet, type Shot } from "./case";
 

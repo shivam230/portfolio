@@ -19,7 +19,7 @@ const HERO = heroSlides(DESKTOP, MOBILE);
 
 export const metadata: Metadata = pageMeta({
   path: "/work/foyr-manage",
-  title: "Foyr Manage — Shivam Itankar",
+  title: "Foyr Manage - Shivam Itankar",
   description: `${LEDE} Designed and developed in Framer.`,
   card: LEDE,
   image: "/og/foyr-manage.jpg",
