@@ -86,9 +86,8 @@ const slugify = (s: string) =>
 const keyOf = (it: CrownItem) => (it.href?.startsWith("/") ? (it.href.split("/").filter(Boolean).pop() ?? "") : slugify(it.name));
 const ALIAS: Record<string, string> = { apps: "builds" }; // the section's old name, for old links
 
-/** Phones: sections whose "Swipe up" has shown this visit. It shows once per section. */
+/** Sections whose "Swipe up" / "Scroll down" hint has shown this visit. It shows once per section. */
 const HINTS_SEEN = "crown-hints";
-const hintable = () => window.matchMedia("(max-width: 719px) and (hover: none)").matches;
 
 type Metrics = { cy: number; navAx: number; listAx: number; r: number; spacing: number; mobile: boolean };
 
@@ -159,7 +158,6 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   const [sec, setSec] = useState(0);
   const [act, setAct] = useState<number[]>(() => sections.map(() => 0));
   const [ready, setReady] = useState(false);
-  const [turned, setTurned] = useState(false);
   const [sound, setSound] = useState<SfxState>("armed");
   const soundIntent = useRef<boolean | null>(null);
   const pad = useRef<HTMLDivElement>(null);
@@ -270,10 +268,9 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   }, [tick]);
 
   const ids = useRef(sections.map((s) => s.id)).current;
-  /** Show "Swipe up" on section i, unless it has shown there already (or it's the last one). */
+  /** Show the hint on section i, unless it has shown there already (or it's the last one). */
   const showHint = useCallback(
     (i: number) => {
-      if (!hintable()) return;
       if (!seenHints.current) {
         try {
           seenHints.current = new Set(JSON.parse(sessionStorage.getItem(HINTS_SEEN) ?? "[]") as string[]);
@@ -302,7 +299,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       if (anim.current.target[s] === i) return;
       anim.current.target[s] = i;
       setAct((prev) => (prev[s] === i ? prev : prev.map((v, j) => (j === s ? i : v))));
-      setTurned(true);
+      hintEl.current?.setAttribute("data-gone", ""); // turning rows: they've got it
       fx("tick");
       kick();
     },
@@ -335,7 +332,6 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       secRef.current = i;
       setSec(i);
       setAct((prev) => prev.map((v, j) => (j === i ? idx : v)));
-      setTurned(true);
       showHint(i);
       gate.current.needGap = true;
       gate.current.changedAt = performance.now();
@@ -1103,17 +1099,16 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
 
       <div className="cr-pad" ref={pad} aria-hidden="true" />
 
-      <p className="cr-hint" data-off={turned || undefined} aria-hidden="true">
-        <span className="cr-hint-desk">Scroll to turn</span>
-        <span className="cr-hint-touch">Swipe to turn</span>
-      </p>
-
-      {/* Phones: "Swipe up" for 3s, floating like the lock screen's, the first time each
-          section comes in this visit (not on the last one: nothing comes after it). */}
+      {/* "Swipe up" on touch, "Scroll down" with a mouse or trackpad: 3s, floating like the
+          lock screen's, the first time each section comes in this visit (not on the last one:
+          nothing comes after it). Turning a row puts it away. */}
       {hint?.sec === sec && (
         <div className="cr-swipe" key={hint.key} ref={hintEl} data-gone={menu || undefined} aria-hidden="true">
           <span className="cr-swipe-life">
-            <span className="cr-swipe-label">Swipe up</span>
+            <span className="cr-swipe-label">
+              <span className="cr-swipe-desk">Scroll down</span>
+              <span className="cr-swipe-touch">Swipe up</span>
+            </span>
           </span>
         </div>
       )}

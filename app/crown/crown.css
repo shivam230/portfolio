@@ -217,38 +217,8 @@ span.cr-item[data-active] {
   width: min(480px, calc(100vw - 40px));
 }
 
-/* First-visit hint, gone after the first turn */
-.cr-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 40px;
-  margin: 0;
-  transform: translateX(-50%);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-  color: var(--text-3);
-  pointer-events: none;
-  transition: opacity 400ms ease;
-}
-.cr-hint[data-off] {
-  opacity: 0;
-}
-.cr-hint-touch {
-  display: none;
-}
-@media (hover: none) {
-  .cr-hint-desk {
-    display: none;
-  }
-  .cr-hint-touch {
-    display: inline;
-  }
-}
-
 .cr-mhead,
-.cr-menu,
-.cr-swipe {
+.cr-menu {
   display: none;
 }
 
@@ -440,22 +410,33 @@ span.cr-item[data-active] {
   }
 }
 
-/* Phones: "Swipe up" for 3s the first time each section comes in, floating like
-   the lock screen's. It replaces the first-visit "Swipe to turn". */
-@media (max-width: 719px) and (hover: none) {
-  .cr-hint {
+/* "Swipe up" (touch) / "Scroll down" (mouse, trackpad) for 3s, the first time each
+   section comes in, floating like the lock screen's. It floats the way the page moves on. */
+.cr-swipe {
+  display: flex;
+  justify-content: center;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.cr-swipe-touch {
+  display: none;
+}
+@media (hover: none) {
+  .cr-swipe-desk {
     display: none;
   }
+  .cr-swipe-touch {
+    display: inline;
+  }
+}
+@media (max-width: 719px) {
   .cr-swipe {
-    display: flex;
-    justify-content: center;
-    position: absolute;
-    left: 0;
-    right: 0;
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    z-index: 2;
-    pointer-events: none;
-    transition: opacity 180ms ease;
   }
 }
 .cr-swipe[data-gone] {
@@ -468,12 +449,18 @@ span.cr-item[data-active] {
 }
 /* A slow float: up and back down twice, eased in and out like a sine wave */
 .cr-swipe-label {
+  --float: 6px; /* scrolling down: it dips */
   display: block;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.2px;
   color: var(--text-2);
   animation: cr-float 1.5s cubic-bezier(0.37, 0, 0.63, 1) 280ms 2;
+}
+@media (hover: none) {
+  .cr-swipe-label {
+    --float: -6px; /* swiping up: it lifts */
+  }
 }
 @keyframes cr-swipe-life {
   0% {
@@ -495,7 +482,7 @@ span.cr-item[data-active] {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(var(--float));
   }
 }
 
