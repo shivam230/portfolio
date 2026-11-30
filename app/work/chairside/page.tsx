@@ -9,6 +9,7 @@ import NextUp from "@/components/case/NextUp";
 import Flipbook from "@/components/case/Flipbook";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
+import { pageMeta } from "@/lib/site";
 import { heroSlides } from "@/lib/hero-slides";
 import {
   CHAPTERS,
@@ -29,11 +30,13 @@ import "./chairside.css";
 /** The hero: this cover, then every image on the page in order. */
 const HERO = heroSlides(SCREENS, PLAY, SOCIAL, DECK);
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/work/chairside",
   title: "Chairside — Shivam Itankar",
   description: `${LEDE} Branding, product design and development.`,
-  openGraph: { title: "Chairside — Shivam Itankar", description: LEDE, type: "article" },
-};
+  card: LEDE,
+  image: "/og/chairside.jpg",
+});
 
 /** The Chairside lockup: the smile with its coral eye, and the wordmark in Host Grotesk. */
 function Lockup({ className }: { className?: string }) {

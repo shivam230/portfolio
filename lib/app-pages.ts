@@ -3,7 +3,7 @@
  * Section 2: v9–v17 · App page). One template: a reel in the hero, Concept and
  * Platform, one or two chapters with a carousel, then the next page (lib/sequence).
  */
-import type { Shot } from "./case";
+import { wideSrcSet, type Shot } from "./case";
 
 export type Mark = { kind: "appstore" | "web"; href: string; label: string };
 
@@ -58,6 +58,7 @@ const reel = (slug: string, landscape = false, instagram?: string) => ({
 const shots = (slug: string, kind: "phone" | "wide" | "still", alts: string[], dir = "shots"): Shot[] =>
   alts.map((alt, i) => ({
     src: `/apps/${slug}/${dir}/${String(i + 1).padStart(2, "0")}.webp`,
+    ...(kind === "wide" ? { srcSet: wideSrcSet(`/apps/${slug}/${dir}/${String(i + 1).padStart(2, "0")}.webp`, 1680) } : {}),
     w: kind === "wide" ? 1680 : kind === "still" ? 720 : 660,
     h: kind === "wide" ? 1050 : kind === "still" ? 1280 : 1428,
     alt,

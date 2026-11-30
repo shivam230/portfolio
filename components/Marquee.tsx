@@ -32,12 +32,13 @@ const logos: LogoItem[] = clients.map((c) => ({
   node:
     "file" in c ? (
       // Larger traced marks load as cached files instead of inline paths, so
-      // the repeated loop copies don't bloat the page.
+      // the repeated loop copies don't bloat the page. The colour layer only
+      // shows on hover, so it doesn't compete with the first paint.
       <span className="logo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="logo-mono" src={`/logos/${c.file}-mono.svg`} alt="" style={{ width: c.w, height: c.h }} decoding="async" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="logo-color" src={`/logos/${c.file}.svg`} alt="" aria-hidden="true" style={{ width: c.w, height: c.h }} decoding="async" />
+        <img className="logo-color" src={`/logos/${c.file}.svg`} alt="" aria-hidden="true" style={{ width: c.w, height: c.h }} decoding="async" loading="lazy" />
       </span>
     ) : (
       <span className="logo">

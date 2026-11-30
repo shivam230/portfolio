@@ -6,7 +6,7 @@ import { fx, prefersReducedMotion } from "@/lib/fx";
 import BackLink, { type BackList } from "./BackLink";
 
 /*
- * The chapters dial: the /crown wheel, listing this page's chapters.
+ * The chapters dial: the home page's wheel, listing this page's chapters.
  * The write-up scrolls normally; as you read, the dial turns so the chapter
  * you're in sits straight at the vertical centre, with a tick as each arrives.
  * Click a chapter, or scroll over the dial, to glide straight to it.
@@ -30,7 +30,7 @@ export default function Dial({
   back,
 }: {
   chapters: readonly { id: string; label: string }[];
-  /** Where "All work" / "All builds" returns to: the list on /crown and this page's row in it. */
+  /** Where "All work" / "All builds" returns to: the list on the home page and this page's row in it. */
   back: { list: BackList; item: string };
 }) {
   const root = useRef<HTMLElement>(null);

@@ -3,7 +3,7 @@
  * media on the page. Media were exported from Figma (Visualsby_shivam ›
  * Portfolio › v8 · Case study — Foyr Manage).
  */
-import type { Shot } from "./case";
+import { wideSrcSet, type Shot } from "./case";
 
 export const CHAPTERS = [
   { id: "overview", label: "Overview" },
@@ -20,6 +20,7 @@ const F = "/work/foyr-manage";
 
 const desk = (n: number, alt: string): Shot => ({
   src: `${F}/desktop/${String(n).padStart(2, "0")}.webp`,
+  srcSet: wideSrcSet(`${F}/desktop/${String(n).padStart(2, "0")}.webp`, 1680),
   w: 1680,
   h: 918,
   alt: `Foyr Manage site, desktop: ${alt}`,

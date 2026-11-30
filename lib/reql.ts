@@ -4,7 +4,7 @@
  * v6 · Case study — reql · A) at 2–3× and the brand guidelines PDF, page by page.
  */
 
-import type { Shot } from "./case";
+import { wideSrcSet, type Shot } from "./case";
 
 export type { Shot };
 
@@ -70,7 +70,13 @@ export const SOCIAL: Shot[] = [
   post("13", 999, 999, "Carousel close: reql, backed by CredAble."),
 ];
 
-const wide = (dir: string, n: string, h: number, alt: string): Shot => ({ src: `${R}/${dir}/${n}.webp`, w: 1680, h, alt });
+const wide = (dir: string, n: string, h: number, alt: string): Shot => ({
+  src: `${R}/${dir}/${n}.webp`,
+  srcSet: wideSrcSet(`${R}/${dir}/${n}.webp`, 1680),
+  w: 1680,
+  h,
+  alt,
+});
 
 export const PRODUCT: Shot[] = [
   wide("product", "1", 1050, "Ask reql, start screen: ask about any RBI, SEBI or MCA rule."),

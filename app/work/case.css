@@ -2,7 +2,7 @@
    Case studies (reql, Chairside). Mirrors Figma › Portfolio › v6 · reql A
    and v7 · Chairside.
    Desktop: the chapters dial on the left, the write-up in an 840 column that
-   starts where /crown's lists start. Below 1024px: one column, no dial.
+   starts where the home page's lists start. Below 1024px: one column, no dial.
    ———————————————————————————————————————————————— */
 
 .cs {
@@ -182,15 +182,15 @@
   display: grid;
   place-items: center;
   transition:
-    opacity 1100ms ease-in-out,
+    opacity 800ms ease-in-out,
     visibility 0s linear 0s;
 }
 [data-slide="image"] > .hs-cover {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 1100ms ease-in-out,
-    visibility 0s linear 1100ms;
+    opacity 800ms ease-in-out,
+    visibility 0s linear 800ms;
 }
 .hs-img {
   position: absolute;
@@ -200,7 +200,7 @@
   object-fit: cover;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 1100ms ease-in-out;
+  transition: opacity 800ms ease-in-out;
 }
 /* Phone screens and posts sit whole in the middle, on the hero's own background */
 .hs-img[data-fit="contain"] {
@@ -858,7 +858,7 @@ html.viewer-open {
   margin-right: 2px;
 }
 
-/* ——— Sound switch (same as /crown): a speaker, see SoundIcon ——— */
+/* ——— Sound switch (same as the home page): a speaker, see SoundIcon ——— */
 .snd {
   position: fixed;
   top: 23px;

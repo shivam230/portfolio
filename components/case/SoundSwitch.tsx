@@ -7,7 +7,7 @@ import { haptic, installHaptics } from "@/lib/haptics";
 import { installSfxUnlock, loadSfxPref, play, setSfxEnabled, sfxState, subscribeSfx, unlockSfx, type SfxState } from "@/lib/sfx";
 
 /*
- * Same switch as /crown: sound is on by default and wakes on the first click,
+ * Same switch as the home page: sound is on by default and wakes on the first click,
  * tap or key. A speaker: white when on, slashed and muted when off; until the
  * first tap it waits in grey with its waves breathing, instead of claiming to be on.
  */

@@ -9,19 +9,22 @@ import NextUp from "@/components/case/NextUp";
 import Flipbook from "@/components/case/Flipbook";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
-import { heroSlides } from "@/lib/hero-slides";
+import { pageMeta } from "@/lib/site";
+import { heroSlidesMixed } from "@/lib/hero-slides";
 import { CHAPTERS, GUIDE_PAGES, GUIDE_SECTIONS, LEDE, MARK_STEPS, PRODUCT, SOCIAL, WEBSITE } from "@/lib/reql";
 import "../case.css";
 
 
-/** The hero: this cover, then every image on the page in order. */
-const HERO = heroSlides(GUIDE_PAGES, SOCIAL, PRODUCT, WEBSITE);
+/** The hero: this cover, then the product UI, social posts and website, woven together. */
+const HERO = heroSlidesMixed(PRODUCT, SOCIAL, WEBSITE);
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/work/reql",
   title: "reql — Shivam Itankar",
   description: `${LEDE} Branding, website and product design.`,
-  openGraph: { title: "reql — Shivam Itankar", description: LEDE, type: "article" },
-};
+  card: LEDE,
+  image: "/og/reql.jpg",
+});
 
 /** The horizontal reql logo, reversed for Ink: Paper brackets and wordmark, the green node. */
 function Logo({ className }: { className?: string }) {

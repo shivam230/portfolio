@@ -1,30 +1,43 @@
 import type { Metadata, Viewport } from "next";
 import { Host_Grotesk, Inter } from "next/font/google";
+import { preload } from "react-dom";
 import Effects from "@/components/Effects";
 import ClickSpark from "@/components/rb/ClickSpark";
 import GradualBlur from "@/components/rb/GradualBlur";
 import BottomGlow from "@/components/BottomGlow";
+import { DESCRIPTION, NAME, SITE, TITLE, TWITTER } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const host = Host_Grotesk({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-host", display: "swap" });
 
-const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(site),
-  title: "Shivam Itankar — Creative Design Engineer",
-  description:
-    "I take SaaS products from logo to launch. Brand design, product design and development, from Pune. Off the clock, I ship my own apps and shoot films.",
+  metadataBase: new URL(SITE),
+  title: TITLE,
+  description: DESCRIPTION,
+  applicationName: NAME,
+  authors: [{ name: NAME, url: SITE }],
+  creator: NAME,
+  robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   openGraph: {
-    title: "Shivam Itankar — Creative Design Engineer",
-    description: "I take SaaS products from logo to launch.",
     type: "website",
+    url: "/",
+    siteName: NAME,
+    locale: "en_IN",
+    title: TITLE,
+    description: "I take SaaS products from logo to launch.",
   },
-  twitter: { card: "summary_large_image", creator: "@ShivamItankar02" },
+  twitter: { card: "summary_large_image", site: TWITTER, creator: TWITTER },
 };
+
+/*
+ * Prefetch a page's HTML as soon as the pointer rests on a link to it (or on press),
+ * so moving between the home page, case studies and builds feels instant. Chrome and
+ * Edge use it; other browsers ignore it. Files (anything with an extension) are left out.
+ */
+const SPECULATION = JSON.stringify({
+  prefetch: [{ source: "document", where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/*.*" } }] }, eagerness: "moderate" }],
+});
 
 export const viewport: Viewport = {
   themeColor: "#0A0A0B",
@@ -32,11 +45,14 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // The bottom glow is the largest thing on screen: fetch it with the page, not after the CSS.
+  preload("/glow-spectrum.webp", { as: "image", fetchPriority: "high" });
   return (
     <html lang="en" className={`${inter.variable} ${host.variable}`} suppressHydrationWarning>
       <head>
         {/* Runs before paint: lets CSS hide below-the-fold sections only when JS will reveal them. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script type="speculationrules" dangerouslySetInnerHTML={{ __html: SPECULATION }} />
       </head>
       <body>
         {/* React Bits ClickSpark: a small burst of sparks wherever you click */}

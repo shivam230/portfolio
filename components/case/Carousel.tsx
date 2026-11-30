@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Shot } from "@/lib/case";
+import { WIDE_SIZES, type Shot } from "@/lib/case";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { fx, prefersReducedMotion } from "@/lib/fx";
 import Viewer from "./Viewer";
@@ -126,7 +126,17 @@ export default function Carousel({
               setOpen(true);
             }}
           >
-            <img src={s.src} width={s.w} height={s.h} alt="" loading="lazy" decoding="async" draggable={false} />
+            <img
+              src={s.src}
+              srcSet={s.srcSet}
+              sizes={s.srcSet ? (kind === "wide" ? WIDE_SIZES : undefined) : undefined}
+              width={s.w}
+              height={s.h}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+            />
           </button>
         ))}
       </div>

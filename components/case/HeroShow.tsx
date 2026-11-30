@@ -3,8 +3,8 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Slide } from "@/lib/hero-slides";
 
-const HOLD = 2800; // how long each image stays once it has fully come in
-const FADE = 1100; // the dissolve; keep in step with .hs-img / .hs-cover in case.css
+const HOLD = 1900; // how long each image stays once it has fully come in
+const FADE = 800; // the dissolve; keep in step with .hs-img / .hs-cover in case.css
 const SIZES = "(max-width: 900px) calc(100vw - 40px), 840px";
 
 /**

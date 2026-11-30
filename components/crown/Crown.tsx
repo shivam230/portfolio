@@ -74,7 +74,7 @@ const fade = (stops: number[], d: number) => {
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /*
- * The URL keeps the spot: /crown#builds/scriptfloww is Builds with ScriptFloww
+ * The URL keeps the spot: /#builds/scriptfloww is Builds with ScriptFloww
  * centred. Pages link back that way, and refresh or the browser's Back land there.
  */
 const slugify = (s: string) =>
@@ -470,7 +470,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     };
   }, [setMenuOpen]);
 
-  // Layout, first paint, and a deep link like /crown#builds/scriptfloww.
+  // Layout, first paint, and a deep link like /#builds/scriptfloww.
   useLayoutEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.documentElement.classList.add("crown-mode");

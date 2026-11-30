@@ -191,10 +191,6 @@ html.js [data-reveal][data-in="true"] {
   opacity: 1;
   transition: opacity 400ms ease-out;
 }
-.tw {
-  display: inline-block;
-  white-space: pre;
-}
 
 /* ————————————————————————————————————————————————
    Hero
@@ -556,75 +552,8 @@ html.js [data-reveal][data-in="true"] {
 }
 
 /* ————————————————————————————————————————————————
-   Sections + lists
+   Pills and year (the meta line on case and build pages)
    ———————————————————————————————————————————————— */
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-in);
-  scroll-margin-top: 48px;
-}
-.h2 {
-  font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 18px;
-  line-height: 24px;
-  letter-spacing: -0.4px;
-  color: var(--text-1);
-}
-.body {
-  color: var(--text-2);
-  text-wrap: pretty;
-}
-
-.list {
-  position: relative;
-}
-.row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--row-h);
-  padding: var(--row-pad) 0;
-  transform-origin: left center;
-  transition: transform 160ms var(--ease-out);
-}
-a.row:active {
-  transform: scale(0.99);
-}
-.is-static {
-  cursor: default;
-}
-.row-name {
-  flex: none;
-  color: var(--text-2);
-  white-space: nowrap;
-  transition: color 150ms ease;
-}
-.row-fill {
-  flex: 1;
-}
-/* Arrows stay hidden until the row is hovered, then slide in a beat after the
-   pills and year. They leave quickly, with no delay. */
-.row-arrow {
-  flex: none;
-  color: var(--text-2);
-  opacity: 0;
-  transform: translateX(-6px);
-  transition:
-    opacity 120ms ease,
-    transform 160ms var(--ease-out);
-}
-.row-arrow-up {
-  transform: translate(-4px, 4px);
-}
-
-/* Project row extras */
-.pills {
-  display: flex;
-  gap: 4px;
-}
 .pill {
   padding: 2px 8px;
   border-radius: 999px;
@@ -648,183 +577,15 @@ a.row:active {
   transition: opacity 150ms ease;
 }
 
-/* App row extras */
-.row-line {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 180ms var(--ease-out);
-}
-.row-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  color: var(--text-2);
-  opacity: 0;
-  transform: scale(0.8);
-  transition:
-    color 150ms ease,
-    opacity 150ms ease,
-    transform 220ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .row:hover .row-name {
-    color: var(--text-1);
-  }
-  .row:hover .pill {
-    opacity: 1;
-    transform: none;
-    transition-duration: 220ms;
-    transition-timing-function: var(--ease-out);
-    transition-delay: calc(var(--i) * 35ms);
-  }
-  .row:hover .row-year {
-    opacity: 1;
-    transition-delay: 60ms;
-  }
-  .row:hover .row-arrow {
-    color: var(--text-1);
-    opacity: 1;
-    transform: none;
-    transition-duration: 200ms, 260ms;
-    transition-delay: 90ms;
-  }
-  .row:hover .row-line {
-    clip-path: inset(0 0 0 0);
-    transition-duration: 320ms;
-  }
-  .row:hover .row-mark .duo-mono {
-    opacity: 0;
-  }
-  .row:hover .row-mark .duo-color {
-    opacity: 1;
-  }
-  .row:hover .row-mark {
-    opacity: 1;
-    transform: none;
-    transition-delay: 70ms;
-  }
-}
-.row:focus-visible {
-  outline-offset: 4px;
-}
-.row:focus-visible .row-name,
-a.row:active .row-name {
-  color: var(--text-1);
-}
-.row:focus-visible .row-mark .duo-mono,
-a.row:active .row-mark .duo-mono {
-  opacity: 0;
-}
-.row:focus-visible .row-mark .duo-color,
-a.row:active .row-mark .duo-color {
-  opacity: 1;
-}
-.row:focus-visible .pill,
-.row:focus-visible .row-year,
-.row:focus-visible .row-mark,
-.row:focus-visible .row-arrow {
-  opacity: 1;
-  transform: none;
-}
-.row:focus-visible .row-line {
-  clip-path: inset(0 0 0 0);
-}
-
-/* Touch: no hover, so platform marks are always visible and extras stay out of the way */
 @media (hover: none), (pointer: coarse) {
-  .row-mark {
-    opacity: 1;
-    transform: none;
-  }
-  .row-line,
-  .pills,
   .row-year {
-    display: none;
-  }
-  .row-app .row-name {
-    flex: 1;
-  }
-  /* No hover on touch, so arrows never show; take them out of the flow so
-     the store marks line up on the right edge */
-  .row-arrow {
-    display: none;
-  }
-}
-@media (max-width: 520px) {
-  .pills {
     display: none;
   }
 }
 
 /* ————————————————————————————————————————————————
-   Services · Contact
+   Duo marks: a mono layer that cross-fades into a full-colour twin
    ———————————————————————————————————————————————— */
-.plain {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--text-2);
-}
-@media (max-width: 639px) {
-  .plain {
-    gap: 8px;
-  }
-}
-
-.tip-group {
-  position: relative;
-}
-.icons {
-  display: flex;
-  align-items: center;
-}
-.icons-contact {
-  gap: 22px;
-  height: 24px;
-}
-/* Icon hit areas are 40px (44px on touch) but bleed outward with negative
-   margins, so the glyphs line up with the text column. */
-.icon-btn {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin: -11px;
-  color: var(--text-2);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: color 200ms ease;
-}
-.icon-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-  background: oklch(1 0 0 / 0.07);
-  opacity: 0;
-  transform: scale(0.85);
-  transition:
-    opacity 150ms ease,
-    transform 220ms var(--ease-out);
-}
-.icon-btn svg {
-  position: relative;
-  transition: transform 160ms var(--ease-out);
-}
-/* Brand colour on hover. Single-colour marks (Claude, X, email) shift
-   their currentColor to --brand; multi-colour ones cross-fade a mono layer
-   into a full-colour twin, like the client logos. */
 .duo {
   position: relative;
   display: grid;
@@ -837,81 +598,6 @@ a.row:active .row-mark .duo-color {
 }
 .duo-color {
   opacity: 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  .icon-btn:hover {
-    color: var(--brand, var(--text-1));
-  }
-  .icon-btn:hover::before {
-    opacity: 1;
-    transform: none;
-  }
-  .icon-btn:hover .duo-mono {
-    opacity: 0;
-  }
-  .icon-btn:hover .duo-color {
-    opacity: 1;
-  }
-}
-.icon-btn:focus-visible {
-  color: var(--brand, var(--text-1));
-}
-.icon-btn:focus-visible::before {
-  opacity: 1;
-  transform: none;
-}
-.icon-btn:focus-visible .duo-mono,
-.icon-btn:active .duo-mono {
-  opacity: 0;
-}
-.icon-btn:focus-visible .duo-color,
-.icon-btn:active .duo-color {
-  opacity: 1;
-}
-.icon-btn:active {
-  color: var(--brand, var(--text-1));
-}
-.icon-btn:active svg {
-  transform: scale(0.88);
-}
-@media (max-width: 639px) {
-  .icons-contact {
-    gap: 28px;
-  }
-  .icon-btn {
-    width: 44px;
-    height: 44px;
-    margin: -13px;
-  }
-}
-
-.tip {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 5;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--text-1);
-  color: var(--bg);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateX(-50%) translateY(-3px) scale(0.97);
-  transform-origin: 50% 0%;
-  transition:
-    opacity 125ms var(--ease-out),
-    transform 125ms var(--ease-out);
-}
-.tip[data-on="true"] {
-  opacity: 1;
-  transform: translateX(-50%);
-}
-.tip[data-instant="true"] {
-  transition-duration: 0ms;
 }
 
 /* ————————————————————————————————————————————————
@@ -1156,75 +842,5 @@ a.row:active .row-mark .duo-color {
   }
   [data-state="armed"] > .snd-ic .snd-wave {
     animation: none;
-  }
-}
-
-/* ————————————————————————————————————————————————
-   Film: three reel thumbnails with titles (same cards as /crown's Film)
-   ———————————————————————————————————————————————— */
-.film-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.film-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-radius: 12px;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 160ms var(--ease-out);
-}
-.film-img {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--surface);
-}
-.film-img::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.1);
-  pointer-events: none;
-}
-.film-img img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 320ms var(--ease-out);
-}
-.film-title {
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 15px;
-  color: var(--text-3);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  transition: color 150ms ease;
-}
-.film-card:active {
-  transform: scale(0.98);
-}
-.film-card:focus-visible {
-  outline: none;
-}
-.film-card:focus-visible .film-img {
-  outline: 2px solid var(--text-1);
-  outline-offset: 3px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .film-card:hover .film-img img {
-    transform: scale(1.04);
-  }
-  .film-card:hover .film-title {
-    color: var(--text-1);
   }
 }

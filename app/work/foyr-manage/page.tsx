@@ -8,6 +8,7 @@ import HeroShow from "@/components/case/HeroShow";
 import NextUp from "@/components/case/NextUp";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
+import { pageMeta } from "@/lib/site";
 import { heroSlides } from "@/lib/hero-slides";
 import { CHAPTERS, DESKTOP, LEDE, MOBILE, SITE_URL } from "@/lib/foyr";
 import "../case.css";
@@ -16,11 +17,13 @@ import "./foyr.css";
 /** The hero: this cover, then every image on the page in order. */
 const HERO = heroSlides(DESKTOP, MOBILE);
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/work/foyr-manage",
   title: "Foyr Manage — Shivam Itankar",
   description: `${LEDE} Designed and developed in Framer.`,
-  openGraph: { title: "Foyr Manage — Shivam Itankar", description: LEDE, type: "article" },
-};
+  card: LEDE,
+  image: "/og/foyr-manage.jpg",
+});
 
 function VisitSite() {
   return (

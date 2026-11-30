@@ -1,6 +1,6 @@
 /*
  * The order a visitor walks through pages with "Next": the Work list, then the
- * Builds list, the same order as on /crown. Each Next block shows the page it
+ * Builds list, the same order as on the home page. Each Next block shows the page it
  * opens exactly as that page introduces itself (its title and lede). After the
  * last page of a list, Next opens the following section instead of looping.
  */
@@ -12,7 +12,7 @@ import { LEDE as REQL_LEDE } from "./reql";
 
 export type Next = { label: string; name: string; line: string; href: string };
 
-/** Lists on /crown that have their own pages, by section id. */
+/** Lists on the home page that have their own pages, by section id. */
 export type ListId = "work" | "builds";
 
 const WORK_LEDE: Record<string, string> = {
@@ -24,7 +24,7 @@ const WORK_LEDE: Record<string, string> = {
 const WORK = projects.map((p) => `/work/${p.slug}`);
 const BUILDS = apps.flatMap((a) => (a.page ? [a.page] : []));
 
-/** The last path segment: the key /crown uses for a row (/apps/scriptfloww → scriptfloww). */
+/** The last path segment: the key the home page uses for a row (/apps/scriptfloww → scriptfloww). */
 export const pageKey = (href: string) => href.split("/").filter(Boolean).pop() ?? "";
 
 /** How a page introduces itself: its title and the line under it. */
@@ -48,6 +48,6 @@ export function nextAfter(href: string): Next {
   const to = order[at + 1];
   if (to) return { label: list === "work" ? "Next project" : "Next build", href: to, ...intro(to) };
   return list === "work"
-    ? { label: "Next section", name: "Builds", line: BUILDS_LINE, href: "/crown#builds" }
-    : { label: "Next section", name: "Film", line: FILM_LINE, href: "/crown#film" };
+    ? { label: "Next section", name: "Builds", line: BUILDS_LINE, href: "/#builds" }
+    : { label: "Next section", name: "Film", line: FILM_LINE, href: "/#film" };
 }

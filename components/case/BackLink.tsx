@@ -8,11 +8,11 @@ export type BackList = "work" | "builds";
 
 const LABEL: Record<BackList, string> = { work: "All work", builds: "All builds" };
 
-/** Set by /crown when a row opens a page: the section and row the visitor came in from. */
+/** Set by the home page when a row opens a page: the section and row the visitor came in from. */
 export const CROWN_FROM = "crown-from";
 
 /*
- * Back to the list on /crown, landing on this page's own row: /crown#builds/scriptfloww
+ * Back to the list on the home page, landing on this page's own row: /#builds/scriptfloww
  * opens Builds with ScriptFloww centred. A page that sits in two lists (Chairside is in
  * Work and Builds) goes back to whichever one the visitor opened it from.
  */
@@ -39,7 +39,7 @@ export default function BackLink({
     }
   }, [item]);
   return (
-    <a ref={ref} href={`/crown#${to}/${item}`} className={className} onClick={() => fx("open")}>
+    <a ref={ref} href={`/#${to}/${item}`} className={className} onClick={() => fx("open")}>
       <span className={arrowClassName} aria-hidden="true">
         <ChevronLeft width={14} height={14} />
       </span>
