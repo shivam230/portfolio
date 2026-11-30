@@ -246,7 +246,9 @@ span.cr-item[data-active] {
   }
 }
 
-.cr-mhead {
+.cr-mhead,
+.cr-menu,
+.cr-swipe {
   display: none;
 }
 
@@ -366,17 +368,112 @@ span.cr-item[data-active] {
   .cr-nav {
     display: none;
   }
+  /* The section title is a button: it opens every section as one curved list */
   .cr-mhead {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     position: absolute;
     top: 28px;
     left: 20px;
-    margin: 0;
+    z-index: 5;
+    /* 44px tall hit area, bled outward so the text keeps its place */
+    margin: -10px -12px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
     font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
     font-size: 18px;
     line-height: 24px;
     letter-spacing: -0.4px;
     color: var(--text-1);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--ease-out);
+  }
+  .cr-mhead:active {
+    transform: scale(0.97);
+  }
+  .cr-mhead:focus-visible {
+    outline: 2px solid var(--text-2);
+    outline-offset: -2px;
+  }
+  .cr-mhead-chev {
+    flex: none;
+    color: var(--text-3);
+    transition: transform 240ms var(--ease-out);
+  }
+  .cr-mhead[aria-expanded="true"] .cr-mhead-chev {
+    transform: rotate(180deg);
+  }
+
+  /* The menu drops in from the top; its rows are placed on the rim by Crown.tsx */
+  .cr-menu {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    visibility: hidden;
+    transition: visibility 0s linear 260ms;
+  }
+  .cr-menu[data-open] {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .cr-menu-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 240ms var(--ease-out);
+  }
+  .cr-menu[data-open] .cr-menu-bg {
+    clip-path: inset(0);
+    transition-duration: 460ms;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .cr-menu-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cr-menu-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    height: 48px;
+    /* the empty right side widens the tap target along the row */
+    padding: 0 72px 0 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+    font-size: 28px;
+    line-height: 48px;
+    letter-spacing: -0.6px;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text-3);
+    opacity: 0;
+    cursor: pointer;
+    will-change: transform, opacity;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 150ms ease;
+  }
+  .cr-menu-item[aria-current="true"],
+  .cr-menu-item:active {
+    color: var(--text-1);
+  }
+  .cr-menu-item:focus-visible {
+    outline: none;
+  }
+  .cr-menu-item:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 6px 64px 6px -8px;
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px var(--text-2);
   }
   .cr-item {
     height: 26px;
@@ -402,7 +499,87 @@ span.cr-item[data-active] {
   }
 }
 
+/* Phones: "Swipe up" for 3s each time a section comes in, bobbing like the lock
+   screen's. It replaces the first-visit "Swipe to turn". */
+@media (max-width: 719px) and (hover: none) {
+  .cr-hint {
+    display: none;
+  }
+  .cr-swipe {
+    display: flex;
+    justify-content: center;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+}
+.cr-swipe[data-gone] {
+  opacity: 0;
+}
+.cr-swipe-life {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: cr-swipe-life 3s linear 280ms forwards;
+}
+.cr-swipe-label {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--text-2);
+  animation: cr-bob 1.3s var(--ease-move) 380ms 2;
+}
+/* the bar trails the label by a beat, like a soft spring */
+.cr-swipe-bar {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--text-2);
+  opacity: 0.6;
+  animation: cr-bob 1.3s var(--ease-move) 440ms 2;
+}
+@keyframes cr-swipe-life {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes cr-bob {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cr-swipe-label,
+  .cr-swipe-bar {
+    animation: none;
+  }
+  .cr-mhead-chev,
+  .cr-menu-bg,
+  .cr-menu[data-open] .cr-menu-bg {
+    transition-duration: 0ms;
+  }
   .cr-sec,
   .cr-sec[data-state] {
     transform: none;

@@ -921,6 +921,12 @@ const createEngine = (
 
   const onUp = (e: PointerEvent) => endDrag(e, false);
   const onCancel = (e: PointerEvent) => endDrag(e, true);
+  // Touch pointers start captured to the logo under the finger. Taking capture onto
+  // the strip makes that logo fire lostpointercapture, which bubbles up here: only
+  // the strip's own loss of capture ends a drag, or swipes on phones stop at once.
+  const onLostCapture = (e: PointerEvent) => {
+    if (e.target === root) endDrag(e, true);
+  };
 
   const onClick = (e: MouseEvent) => {
     if (performance.now() < st.suppressUntil) {
@@ -986,7 +992,7 @@ const createEngine = (
   root.addEventListener('pointermove', onMove);
   root.addEventListener('pointerup', onUp);
   root.addEventListener('pointercancel', onCancel);
-  root.addEventListener('lostpointercapture', onCancel);
+  root.addEventListener('lostpointercapture', onLostCapture);
   root.addEventListener('click', onClick, true);
   root.addEventListener('dragstart', onDragStart);
   root.addEventListener('focusin', onFocusIn);
@@ -1052,7 +1058,7 @@ const createEngine = (
     root.removeEventListener('pointermove', onMove);
     root.removeEventListener('pointerup', onUp);
     root.removeEventListener('pointercancel', onCancel);
-    root.removeEventListener('lostpointercapture', onCancel);
+    root.removeEventListener('lostpointercapture', onLostCapture);
     root.removeEventListener('click', onClick, true);
     root.removeEventListener('dragstart', onDragStart);
     root.removeEventListener('focusin', onFocusIn);

@@ -4,6 +4,7 @@ import BookCall from "@/components/BookCall";
 import Clock from "@/components/Clock";
 import EmailButton from "@/components/EmailButton";
 import Marquee from "@/components/Marquee";
+import Strike from "@/components/Strike";
 
 /** Words blur in one after another, once, on load. */
 function Words({ text, from = 0 }: { text: string; from?: number }) {
@@ -32,7 +33,7 @@ export default function Hero({ appsHref = "#apps", filmHref = "#film" }: { appsH
         <div className="who">
           <p className="name">Shivam Itankar</p>
           <p className="role">
-            Creative Design <s className="strike">Engineer</s> · <Clock />
+            Creative Design <Strike>Engineer</Strike> · <Clock />
           </p>
         </div>
       </div>

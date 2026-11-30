@@ -1,5 +1,6 @@
 import BackToTop from "@/components/BackToTop";
-import { ArrowUpRight, Globe } from "@/components/icons";
+import BeamButton from "@/components/BeamButton";
+import { Globe } from "@/components/icons";
 import BackLink, { ALL_APPS } from "@/components/case/BackLink";
 import Carousel from "@/components/case/Carousel";
 import Dial from "@/components/case/Dial";
@@ -55,10 +56,9 @@ export default function AppPageView({ app }: { app: AppPage }) {
                 <h1 id="cs-title" className="cs-title">
                   {app.title}
                 </h1>
-                <a className="btn btn-ghost cs-visit" href={app.cta.href} target="_blank" rel="noopener noreferrer">
+                <BeamButton className="cs-visit" href={app.cta.href} external>
                   {app.cta.label}
-                  <ArrowUpRight width={14} height={14} sw={2} />
-                </a>
+                </BeamButton>
               </div>
               <p className="cs-p enter" style={{ ["--d" as string]: "140ms" }}>
                 {app.lede}

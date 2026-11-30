@@ -239,7 +239,6 @@ export const APP_PAGES: AppPage[] = [
         shots: shots("commit-font", "wide", [
           "Commit Font in the GitHub theme, spelling HIRE ME across a year of contributions.",
           "Commit Font in the Claude theme, spelling SHIP IT.",
-          "A phrase too long for one year, running across the graph.",
         ]),
       },
     ],

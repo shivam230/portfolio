@@ -227,10 +227,11 @@ html.js [data-reveal][data-in="true"] {
   color: var(--text-3);
 }
 
-/* "Engineer" gets struck through a beat after the page settles */
+/* "Engineer" is struck through only while the pointer is on it (a tap on
+   touch). The line draws in from the left and leaves off the right. */
 .strike {
   position: relative;
-  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .strike::after {
   content: "";
@@ -241,12 +242,20 @@ html.js [data-reveal][data-in="true"] {
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
-  transform-origin: left center;
-  animation: strike 420ms var(--ease-out) 1150ms forwards;
+  transform-origin: right center;
+  transition: transform 240ms var(--ease-out);
+  pointer-events: none;
 }
-@keyframes strike {
-  to {
+.strike[data-on]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition-duration: 380ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .strike:hover::after {
     transform: scaleX(1);
+    transform-origin: left center;
+    transition-duration: 380ms;
   }
 }
 
@@ -298,22 +307,8 @@ html.js [data-reveal][data-in="true"] {
   filter: none;
   transform: none;
 }
-/* Intro: hold the photo back while the Image FX mosaic plays over it.
-   Only when JS runs, so the photo still shows without it. */
-html.js .avatar[data-intro="pending"] .avatar-img,
-html.js .avatar[data-intro="fx"] .avatar-img {
-  opacity: 0;
-  transition: none;
-}
 .avatar-img {
   z-index: 1;
-}
-.avatar-fx {
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  overflow: hidden;
-  pointer-events: none;
 }
 .wave {
   position: absolute;
@@ -772,13 +767,8 @@ a.row:active .row-mark .duo-color {
 }
 
 /* ————————————————————————————————————————————————
-   Services · Stack · Contact
+   Services · Contact
    ———————————————————————————————————————————————— */
-.two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
 .plain {
   display: flex;
   flex-direction: column;
@@ -798,11 +788,6 @@ a.row:active .row-mark .duo-color {
   display: flex;
   align-items: center;
 }
-.icons-stack {
-  gap: 18px;
-  height: 24px;
-  padding-left: 0;
-}
 .icons-contact {
   gap: 22px;
   height: 24px;
@@ -820,12 +805,6 @@ a.row:active .row-mark .duo-color {
   border-radius: 10px;
   cursor: pointer;
   transition: color 200ms ease;
-}
-.icon-btn.is-mark {
-  width: 36px;
-  height: 36px;
-  margin: -8px;
-  cursor: default;
 }
 .icon-btn::before {
   content: "";
@@ -903,11 +882,6 @@ a.row:active .row-mark .duo-color {
     width: 44px;
     height: 44px;
     margin: -13px;
-  }
-  .icon-btn.is-mark {
-    width: 40px;
-    height: 40px;
-    margin: -10px;
   }
 }
 
@@ -1033,9 +1007,10 @@ a.row:active .row-mark .duo-color {
       opacity: 0;
     }
   }
-  .strike::after {
-    animation: none;
-    transform: none;
+  .strike::after,
+  .strike[data-on]::after,
+  .strike:hover::after {
+    transition-duration: 0ms;
   }
   .colon {
     animation: none;

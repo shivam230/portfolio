@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import BackToTop from "@/components/BackToTop";
-import { ArrowUpRight } from "@/components/icons";
+import BeamButton from "@/components/BeamButton";
 import BackLink from "@/components/case/BackLink";
 import Carousel from "@/components/case/Carousel";
 import Dial from "@/components/case/Dial";
@@ -35,10 +35,9 @@ function Logo({ className }: { className?: string }) {
 
 function VisitSite() {
   return (
-    <a className="btn btn-ghost cs-visit" href="https://reql-website.vercel.app/" target="_blank" rel="noopener noreferrer">
+    <BeamButton className="cs-visit" href="https://reql-website.vercel.app/" external>
       Visit Website
-      <ArrowUpRight width={14} height={14} sw={2} />
-    </a>
+    </BeamButton>
   );
 }
 

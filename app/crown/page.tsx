@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Crown, { type CrownItem, type CrownMark, type CrownSection } from "@/components/crown/Crown";
 import Hero from "@/components/Hero";
-import { apps, EMAIL, films, projects, services, socials } from "@/lib/data";
+import { apps, EMAIL, films, PHONE, projects, services, socials } from "@/lib/data";
 import "./crown.css";
 
 export const metadata: Metadata = {
@@ -43,19 +43,11 @@ export default function CrownPage() {
     },
     { id: "services", label: "Services", items: services.map((s) => ({ name: s })) },
     {
-      id: "stack",
-      label: "Stack",
-      items: [
-        { name: "Figma", line: "Design and prototypes", mark: "figma" },
-        { name: "Claude Code", line: "Build and ship", mark: "claude" },
-        { name: "Final Cut Pro", line: "Edit and grade", mark: "finalcut" },
-      ],
-    },
-    {
       id: "contact",
       label: "Contact",
       items: [
         { name: "Email", line: EMAIL, href: `mailto:${EMAIL}`, mark: "email", arrow: "upright" },
+        { name: "Phone", line: PHONE.display, href: PHONE.href, mark: "phone", arrow: "upright" },
         { name: "LinkedIn", line: "Shivam Itankar", href: socials.linkedin, external: true, mark: "linkedin", arrow: "upright" },
         { name: "Instagram", line: "@visualsby_shivam", href: socials.instagram, external: true, mark: "instagram", arrow: "upright" },
         { name: "X", line: "@ShivamItankar02", href: socials.x, external: true, mark: "x", arrow: "upright" },

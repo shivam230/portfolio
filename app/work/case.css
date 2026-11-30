@@ -119,18 +119,9 @@
 .cs-h2row {
   align-items: center;
 }
+/* The outbound CTA is the intro's Email button (BeamButton): same pill, no arrow */
 .cs-visit {
   flex: none;
-  padding: 0 14px 0 16px; /* optical: the arrow side carries less air */
-}
-.cs-visit svg {
-  color: var(--text-2);
-  transition: transform 220ms var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .cs-visit:hover svg {
-    transform: translate(1px, -1px);
-  }
 }
 .cs-meta {
   gap: 6px;
@@ -152,9 +143,6 @@
   }
   .cs-meta .row-year {
     font-size: 13px;
-  }
-  .cs-visit {
-    height: 40px;
   }
 }
 

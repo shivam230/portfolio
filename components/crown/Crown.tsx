@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEv
 import Duo from "@/components/Duo";
 import { ArrowRight, ArrowUp, ArrowUpRight, Globe } from "@/components/icons";
 import {
-  IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconX,
+  IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconPhone, IconX,
   MarkAppStore, MarkAppStoreColor, MarkClaude, MarkFigma, MarkFigmaColor,
   MarkFinalCut, MarkFinalCutColor, MarkGooglePlay, MarkGooglePlayColor,
 } from "@/components/brand";
@@ -13,7 +13,7 @@ import { installSfxUnlock, loadSfxPref, play, setSfxEnabled, sfxState, subscribe
 
 export type CrownMark =
   | "appstore" | "playstore" | "web" | "instagram"
-  | "email" | "linkedin" | "x" | "figma" | "claude" | "finalcut";
+  | "email" | "phone" | "linkedin" | "x" | "figma" | "claude" | "finalcut";
 
 export type CrownItem = {
   name: string;
@@ -53,6 +53,16 @@ const PULL_LIST = 0.45; // how far past its end the list stretches at full pull,
 const PULL_NAV = 0.35; // how far the nav turns toward the next section at full pull
 const EXIT_SPIN = 1.6; // rows the outgoing list keeps turning as it leaves
 const ENTRY_SPIN = 1.2; // rows the arriving list turns into place
+
+/*
+ * Phones: the section title opens every section as one curved list that drops
+ * in from the top, on the same kind of rim as the desktop nav. The middle rows
+ * sit furthest right; the first and last tuck back along the curve.
+ */
+const MENU_R = 300;
+const MENU_GAP = 52; // px between rows along the rim
+const MENU_TOP = 112; // centre of the first row, clear of the title
+const MENU_STAGGER = 0.1;
 
 const fade = (stops: number[], d: number) => {
   const i = Math.floor(d);
@@ -108,6 +118,8 @@ function Mark({ m }: { m: CrownMark }) {
       return <Duo mono={<IconInstagram width={17} height={17} />} color={<IconInstagramColor width={17} height={17} />} />;
     case "email":
       return <Duo mono={<IconEmail width={s} height={s} />} color={<IconEmail width={s} height={s} style={{ color: "#3DD68C" }} />} />;
+    case "phone":
+      return <Duo mono={<IconPhone width={16} height={16} />} color={<IconPhone width={16} height={16} style={{ color: "#34C759" }} />} />;
     case "linkedin":
       return <Duo mono={<IconLinkedIn width={s} height={s} />} color={<IconLinkedInColor width={s} height={s} />} />;
     case "x":
@@ -133,6 +145,15 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   const soundIntent = useRef<boolean | null>(null);
   const pad = useRef<HTMLDivElement>(null);
   const padOn = useRef(false);
+  // Phones: the section menu under the title, and the "Swipe up" hint each section shows for 3s.
+  const [menu, setMenu] = useState(false);
+  const menuOpen = useRef(false);
+  const menuEls = useRef<(HTMLButtonElement | null)[]>([]);
+  const menuAnim = useRef({ p: 0, from: 0, to: 0, t0: 0, dur: 0, raf: 0 });
+  const headBtn = useRef<HTMLButtonElement>(null);
+  const [hint, setHint] = useState(1); // a new key restarts the hint; the first screen shows it from the start
+  const hintEl = useRef<HTMLDivElement>(null);
+  const menuSwipe = useRef(0);
 
   const stage = useRef<HTMLDivElement>(null);
   const navEls = useRef<(HTMLButtonElement | null)[]>([]);
@@ -267,6 +288,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       setSec(i);
       setAct((prev) => prev.map((v, j) => (j === i ? idx : v)));
       setTurned(true);
+      setHint((h) => h + 1);
       gate.current.needGap = true;
       gate.current.changedAt = performance.now();
       if (sound === "tick") fx("tick");
@@ -291,6 +313,77 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [goSection, setActive],
   );
+
+  /** Place the menu rows for the current progress (0 shut … 1 open). */
+  const paintMenu = useCallback(() => {
+    const { p, to } = menuAnim.current;
+    const step = MENU_GAP / MENU_R;
+    const c = (N - 1) / 2;
+    const thMax = c * step;
+    const ax = 20 + MENU_R * (1 - Math.cos(thMax)); // the tucked-back ends land on the 20px margin
+    const cy = MENU_TOP + MENU_R * Math.sin(thMax);
+    menuEls.current.forEach((el, i) => {
+      if (!el) return;
+      // Opening, rows arrive top first; closing, they leave bottom first.
+      const li = clamp(p * (1 + MENU_STAGGER * (N - 1)) - MENU_STAGGER * i, 0, 1);
+      const e = to === 1 ? 1 - (1 - li) ** 3 : li * li;
+      // Each row turns down into place along the rim, as if the crown rolled it in from above.
+      put(el, ax, cy, MENU_R, (i - c - (1 - e) * 1.4) * step, e);
+    });
+  }, [N]);
+
+  const runMenu = useCallback(
+    (to: 0 | 1) => {
+      const M = menuAnim.current;
+      cancelAnimationFrame(M.raf);
+      M.from = M.p;
+      M.to = to;
+      M.t0 = performance.now();
+      M.dur = reduce.current ? 0 : to ? 520 : 240;
+      const loop = (t: number) => {
+        const k = M.dur ? clamp((t - M.t0) / M.dur, 0, 1) : 1;
+        M.p = M.from + (M.to - M.from) * k;
+        paintMenu();
+        M.raf = k < 1 ? requestAnimationFrame(loop) : 0;
+      };
+      M.raf = requestAnimationFrame(loop);
+    },
+    [paintMenu],
+  );
+
+  const setMenuOpen = useCallback(
+    (open: boolean, refocus = true, sound = true) => {
+      if (menuOpen.current === open) return;
+      menuOpen.current = open;
+      setMenu(open);
+      runMenu(open ? 1 : 0);
+      if (sound) fx("tick");
+      if (open) hintEl.current?.setAttribute("data-gone", "");
+      if (open) requestAnimationFrame(() => menuEls.current[secRef.current]?.focus({ preventScroll: true }));
+      else if (refocus) headBtn.current?.focus({ preventScroll: true });
+    },
+    [runMenu],
+  );
+
+  /** A row in the menu: close it and go there. */
+  const jump = (i: number) => {
+    const going = i !== secRef.current;
+    setMenuOpen(false, false, !going); // going somewhere plays the section sound instead
+    goSection(i, "start");
+  };
+
+  // Widening past the phone layout puts the nav wheel back: the menu isn't needed.
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 720 && menuOpen.current) setMenuOpen(false, false, false);
+    };
+    window.addEventListener("resize", onResize);
+    const M = menuAnim.current;
+    return () => {
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(M.raf);
+    };
+  }, [setMenuOpen]);
 
   // Layout, first paint, and a deep link like /crown#apps.
   useLayoutEffect(() => {
@@ -380,6 +473,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return; // pinch-zoom
       e.preventDefault();
+      if (menuOpen.current) return;
       const G = gate.current;
       const A = anim.current;
       const now = performance.now();
@@ -520,6 +614,18 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (menuOpen.current) {
+        // The menu is a short list of buttons: arrows move between them, Escape closes.
+        if (e.key === "Escape") setMenuOpen(false);
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          const els = menuEls.current;
+          const at = els.indexOf(document.activeElement as HTMLButtonElement);
+          const to = clamp((at < 0 ? secRef.current : at) + (e.key === "ArrowDown" ? 1 : -1), 0, N - 1);
+          els[to]?.focus({ preventScroll: true });
+        } else return;
+        e.preventDefault();
+        return;
+      }
       const s = secRef.current;
       switch (e.key) {
         case "ArrowDown":
@@ -558,7 +664,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [N, step, goSection]);
+  }, [N, step, goSection, setMenuOpen]);
 
   // Touch: drag the wheel directly, flick for momentum, snap to the nearest row.
   const moved = useRef(false);
@@ -566,18 +672,31 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     const el = stage.current;
     if (!el) return;
     let y0 = 0;
+    let x0 = 0;
     let p0 = 0;
     let s0 = 0;
     let bumped = false;
     let landed: Element | null = null;
     let onPad = false;
+    // A drag that starts on the client logo strip may be a sideways swipe for the strip.
+    // Wait for the first clear direction: sideways belongs to the strip, up/down to the crown.
+    let onStrip = false;
+    let axis: "" | "x" | "y" = "";
     let samples: { y: number; t: number }[] = [];
     const rubber = (x: number) => (x * 0.55) / (1 + x * 0.55);
     const canGo = (d: number) => d !== 0 && s0 + d >= 0 && s0 + d < N;
     const start = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
+      moved.current = false;
+      if (menuOpen.current) {
+        anim.current.drag = -1; // the menu takes its own taps and swipes
+        return;
+      }
       const t = e.touches[0];
       y0 = t.clientY;
+      x0 = t.clientX;
+      onStrip = !!(e.target as Element).closest?.(".logoloop");
+      axis = "";
       s0 = secRef.current;
       p0 = anim.current.pos[s0];
       samples = [{ y: t.clientY, t: performance.now() }];
@@ -593,7 +712,19 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       e.preventDefault();
       const t = e.touches[0];
       const dy = t.clientY - y0;
-      if (Math.abs(dy) > 8) moved.current = true;
+      if (onStrip && !axis) {
+        const dx = t.clientX - x0;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+        axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (axis === "x") {
+          anim.current.drag = -1; // let go: the strip scrolls, the crown stays put
+          return;
+        }
+      }
+      if (Math.abs(dy) > 8 && !moved.current) {
+        moved.current = true;
+        hintEl.current?.setAttribute("data-gone", ""); // they know how to move now
+      }
       samples.push({ y: t.clientY, t: performance.now() });
       if (samples.length > 6) samples.shift();
       const A = anim.current;
@@ -701,13 +832,60 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
         ))}
       </nav>
 
-      <p className="cr-mhead" aria-hidden="true">
-        {sec > 0 ? cur.label : ""}
-      </p>
+      {/* Phones: the section title opens every section as one curved list */}
+      <button
+        type="button"
+        className="cr-mhead"
+        ref={headBtn}
+        aria-expanded={menu}
+        aria-controls="cr-menu"
+        aria-label={`${cur.label}, jump to a section`}
+        onClick={() => setMenuOpen(!menuOpen.current)}
+      >
+        <span className="cr-mhead-label">{cur.label}</span>
+        <svg className="cr-mhead-chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+          <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      <div
+        className="cr-menu"
+        id="cr-menu"
+        data-open={menu || undefined}
+        inert={!menu}
+        onTouchStart={(e) => {
+          menuSwipe.current = e.touches[0]?.clientY ?? 0;
+        }}
+        onTouchEnd={(e) => {
+          // A swipe up anywhere on the menu puts it away.
+          const y = e.changedTouches[0]?.clientY ?? 0;
+          if (menuSwipe.current - y > 40) setMenuOpen(false, false);
+        }}
+      >
+        <div className="cr-menu-bg" onClick={() => setMenuOpen(false)} />
+        <ul className="cr-menu-list" aria-label="Sections">
+          {sections.map((s, i) => (
+            <li key={s.id}>
+              <button
+                type="button"
+                className="cr-menu-item"
+                ref={(el) => {
+                  menuEls.current[i] = el;
+                }}
+                aria-current={i === sec ? "true" : undefined}
+                onClick={() => jump(i)}
+              >
+                {s.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <button
         type="button"
         className="cr-sound"
+        inert={menu}
         aria-pressed={sound === "on"}
         data-state={sound}
         onPointerDown={() => {
@@ -742,7 +920,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
             data-state={state}
             aria-label={s.label}
             aria-hidden={si !== sec || undefined}
-            inert={si !== sec}
+            inert={si !== sec || menu}
           >
             {s.items.length === 0 ? (
               <div className="cr-intro">{intro}</div>
@@ -854,6 +1032,17 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
         <span className="cr-hint-desk">Scroll to turn</span>
         <span className="cr-hint-touch">Swipe to turn</span>
       </p>
+
+      {/* Phones: "Swipe up" for 3s on every screen that has one after it, bobbing like the
+          lock screen's. A new key restarts it each time a section comes in. */}
+      {sec < N - 1 && (
+        <div className="cr-swipe" key={hint} ref={hintEl} data-gone={menu || undefined} aria-hidden="true">
+          <span className="cr-swipe-life">
+            <span className="cr-swipe-label">Swipe up</span>
+            <i className="cr-swipe-bar" />
+          </span>
+        </div>
+      )}
 
       <p className="sr-only" aria-live="polite">
         {cur.label}

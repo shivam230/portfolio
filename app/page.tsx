@@ -5,10 +5,9 @@ import TooltipGroup from "@/components/TooltipGroup";
 import { AppRow, ProjectRow } from "@/components/Rows";
 import Duo from "@/components/Duo";
 import {
-  IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconX,
-  MarkClaude, MarkFigma, MarkFigmaColor, MarkFinalCut, MarkFinalCutColor,
+  IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconPhone, IconX,
 } from "@/components/brand";
-import { apps, EMAIL, projects, services, socials } from "@/lib/data";
+import { apps, EMAIL, PHONE, projects, services, socials } from "@/lib/data";
 
 /**
  * Section title split into words, so each word can blur in on reveal
@@ -68,31 +67,15 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* ——— Services + Stack ——— */}
-        <div className="two" data-reveal>
-          <section className="section" aria-labelledby="services-h">
-            <Title id="services-h" text="Services" />
-            <ul className="plain">
-              {services.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          </section>
-          <section className="section" aria-labelledby="stack-h">
-            <Title id="stack-h" text="Stack" />
-            <TooltipGroup className="icons icons-stack">
-              <span className="icon-btn is-mark" data-tip="Figma" tabIndex={0} aria-label="Figma">
-                <Duo mono={<MarkFigma width={20} height={20} />} color={<MarkFigmaColor width={20} height={20} />} />
-              </span>
-              <span className="icon-btn is-mark" style={brand("#D97757")} data-tip="Claude Code" tabIndex={0} aria-label="Claude Code">
-                <MarkClaude width={20} height={20} />
-              </span>
-              <span className="icon-btn is-mark" data-tip="Final Cut Pro" tabIndex={0} aria-label="Final Cut Pro">
-                <Duo mono={<MarkFinalCut width={20} height={20} />} color={<MarkFinalCutColor width={20} height={20} />} />
-              </span>
-            </TooltipGroup>
-          </section>
-        </div>
+        {/* ——— Services ——— */}
+        <section id="services" className="section" data-reveal aria-labelledby="services-h">
+          <Title id="services-h" text="Services" />
+          <ul className="plain">
+            {services.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        </section>
 
         {/* ——— Contact ——— */}
         <section id="contact" className="section" data-reveal aria-labelledby="contact-h">
@@ -100,6 +83,9 @@ export default function Home() {
           <TooltipGroup className="icons icons-contact">
             <a className="icon-btn" style={brand("#3DD68C")} href={`mailto:${EMAIL}`} data-tip={`Copy ${EMAIL}`} data-copy aria-label={`Copy email ${EMAIL}`}>
               <IconEmail width={18} height={18} />
+            </a>
+            <a className="icon-btn" style={brand("#34C759")} href={PHONE.href} data-tip={PHONE.display} aria-label={`Call ${PHONE.display}`}>
+              <IconPhone width={16} height={16} />
             </a>
             <a className="icon-btn" href={socials.linkedin} target="_blank" rel="noopener noreferrer" data-tip="LinkedIn" aria-label="LinkedIn">
               <Duo mono={<IconLinkedIn width={18} height={18} />} color={<IconLinkedInColor width={18} height={18} />} />
