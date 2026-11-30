@@ -432,3 +432,83 @@ span.cr-item[data-active] {
 .cr-to-top {
   position: relative;
 }
+
+/* ——— Film: three reel thumbnails under the row, each opening on Instagram ——— */
+.cr-thumbs {
+  position: absolute;
+  left: var(--wheel-ax, 280px);
+  top: calc(50% + 32px);
+  display: flex;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: auto;
+}
+.cr-thumb {
+  position: relative;
+  display: block;
+  width: 149px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface-1, #141414);
+  -webkit-tap-highlight-color: transparent;
+}
+.cr-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  pointer-events: none;
+}
+.cr-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms var(--ease-out);
+}
+.cr-thumb-play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.cr-thumb-play svg {
+  transform: translateX(1px);
+}
+.cr-thumb:active {
+  transform: scale(0.98);
+}
+.cr-thumb:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .cr-thumb:hover img {
+    transform: scale(1.04);
+  }
+}
+@media (max-width: 719px) {
+  .cr-thumbs {
+    top: calc(50% + 64px);
+    width: calc(100vw - var(--wheel-ax, 56px) - 20px);
+  }
+  .cr-thumbs li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .cr-thumb {
+    width: 100%;
+  }
+}

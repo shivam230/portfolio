@@ -1,0 +1,53 @@
+/* App pages (/apps/[slug]): the bits the shared case styles don't cover. */
+
+/* Phone cards, store screenshots and reel stills: 12px corners, as in Figma */
+.ap .car[data-kind="phones"] .car-item {
+  border-radius: 12px;
+}
+
+/* Platform: coloured tiles, linked to the store or the site */
+.ap-marks {
+  display: flex;
+  gap: 12px;
+}
+.ap-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition: transform 160ms var(--ease-out), filter 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ap-mark-appstore {
+  background: linear-gradient(180deg, #1bc3fb, #1e74f2);
+}
+.ap-mark-web {
+  background: linear-gradient(180deg, #34d27a, #0e9f55);
+}
+.ap-mark:active {
+  transform: scale(0.96);
+}
+.ap-mark:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .ap-mark:hover {
+    filter: brightness(1.08);
+  }
+}
+
+/* Phones: a long title next to the button breaks into several lines, so the
+   title takes the full width and the button moves under it */
+@media (max-width: 639px) {
+  .ap .cs-titlerow {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+  .ap .cs-title {
+    flex-basis: 100%;
+  }
+}

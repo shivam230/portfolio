@@ -53,21 +53,30 @@ export type App = {
   page?: string;
 };
 
-// Apps with a detail page open it; the rest link straight out for now.
+// Every app opens its detail page; Chairside's is its case study.
 export const apps: App[] = [
   { name: "Chairside", line: "Dental photos that file themselves to Drive", store: "playstore", href: "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside", page: "/work/chairside" },
-  { name: "Wind Chime", line: "A wind chime that lives on your desktop", store: "appstore", href: "https://apps.apple.com/in/app/windchime-widget/id6798361376?mt=12" },
+  { name: "Wind Chime", line: "A wind chime that lives on your desktop", store: "appstore", href: "https://apps.apple.com/in/app/windchime-widget/id6798361376?mt=12", page: "/apps/wind-chime" },
   { name: "Water Loop", line: "Ring toss, but you tilt to steer", store: "appstore", href: "https://apps.apple.com/in/app/water-ring-hoop/id6800396544", page: "/apps/water-loop" },
-  { name: "Cursor Travel", line: "How far your cursor went in real life", store: "appstore", href: "https://apps.apple.com/in/app/cursor-travel/id6807822415?mt=12" },
-  { name: "Pen Fight", line: "The last bench sport, on a cliff", store: "appstore", href: "https://apps.apple.com/in/app/pen-fight-ledge/id6804413432" },
-  { name: "ScriptFloww", line: "A writing tool with a 7-second reset", store: "appstore", href: "https://apps.apple.com/in/app/scriptfloww/id6807385527" },
-  { name: "Commit Font", line: "Type a word, get contribution-graph art", store: "web", href: "https://shivam230.github.io/commit-art/" },
-  { name: "Stamp Font", line: "Every letter, a postage stamp", store: "web", href: "https://shivam230.github.io/poste/" },
-  { name: "PSP Spidey", line: "A PSP 3004 turned desk buddy", store: "instagram", href: "https://www.instagram.com/reel/DbVVnLtIU-M/" },
-  { name: "Clock It", line: "Work in progress", store: "web", href: "https://clockitcounter.netlify.app" },
+  { name: "Cursor Travel", line: "How far your cursor went in real life", store: "appstore", href: "https://apps.apple.com/in/app/cursor-travel/id6807822415?mt=12", page: "/apps/cursor-travel" },
+  { name: "Pen Fight", line: "The last bench sport, on a cliff", store: "appstore", href: "https://apps.apple.com/in/app/pen-fight-ledge/id6804413432", page: "/apps/pen-fight" },
+  { name: "ScriptFloww", line: "A writing tool with a 7-second reset", store: "appstore", href: "https://apps.apple.com/in/app/scriptfloww/id6807385527", page: "/apps/scriptfloww" },
+  { name: "Commit Font", line: "Type a word, get contribution-graph art", store: "web", href: "https://shivam230.github.io/commit-art/", page: "/apps/commit-font" },
+  { name: "Stamp Font", line: "Every letter, a postage stamp", store: "web", href: "https://shivam230.github.io/poste/", page: "/apps/stamp-font" },
+  { name: "PSP Spidey", line: "A PSP 3004 turned desk buddy", store: "instagram", href: "https://www.instagram.com/reel/DbVVnLtIU-M/", page: "/apps/psp-spidey" },
+  { name: "Clock It", line: "Work in progress", store: "web", href: "https://clockitcounter.netlify.app", page: "/apps/clock-it" },
 ];
 
 export const services = ["Branding", "Websites", "Product design", "Apps", "Film"];
+
+/** Film: three reels shown as thumbnails under @visualsby_shivam; each opens on Instagram.
+ *  A reel shows once its cover is in public/film/ (set `thumb`). */
+export type Film = { href: string; thumb?: string; alt: string };
+export const films: Film[] = [
+  { href: "https://www.instagram.com/reel/DX9dzA-NszH/", alt: "Reel 1 on Instagram" },
+  { href: "https://www.instagram.com/reel/DgKIEHHoyJf/", alt: "Reel 2 on Instagram" },
+  { href: "https://www.instagram.com/reel/DYkJGauqZNH/", alt: "Reel 3 on Instagram" },
+];
 
 export const socials = {
   linkedin: "https://www.linkedin.com/in/shivam-itankar-40576218b",

@@ -26,8 +26,11 @@ export type CrownItem = {
   arrow?: "right" | "upright";
 };
 
+/** A thumbnail under a section's list (Film), opening outside the site. */
+export type CrownThumb = { href: string; src: string; alt: string };
+
 /** A screen. Intro has no items; every other section is a list wheel. */
-export type CrownSection = { id: string; label: string; items: CrownItem[] };
+export type CrownSection = { id: string; label: string; items: CrownItem[]; thumbs?: CrownThumb[] };
 
 /*
  * Two wheels whose centres sit off to the left of the screen. Whatever is
@@ -809,6 +812,22 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                     </li>
                   );
                 })}
+              </ul>
+            )}
+            {s.thumbs && s.thumbs.length > 0 && (
+              <ul className="cr-thumbs" aria-label={`${s.label}: reels`}>
+                {s.thumbs.map((t) => (
+                  <li key={t.href}>
+                    <a className="cr-thumb" href={t.href} target="_blank" rel="noopener noreferrer" onClick={() => fx("open")}>
+                      <img src={t.src} alt={t.alt} width={447} height={252} loading="lazy" decoding="async" />
+                      <span className="cr-thumb-play" aria-hidden="true">
+                        <svg viewBox="0 0 20 22" width="10" height="11">
+                          <path d="M2 1.5v19l17-9.5z" fill="currentColor" />
+                        </svg>
+                      </span>
+                    </a>
+                  </li>
+                ))}
               </ul>
             )}
             {s.id === "contact" && (

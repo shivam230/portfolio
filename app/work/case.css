@@ -954,6 +954,11 @@ html.viewer-open {
   margin-inline: auto;
   isolation: isolate;
 }
+/* A landscape video fills the column, like a project hero */
+.reel.reel-wide {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
 .reel-poster,
 .reel-video {
   position: absolute;

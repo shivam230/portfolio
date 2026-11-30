@@ -5,11 +5,17 @@ import { IconInstagram } from "@/components/brand";
 import { fx, prefersReducedMotion } from "@/lib/fx";
 
 /*
- * A vertical reel, self-hosted so it starts fast: no third-party player.
+ * A reel, self-hosted so it starts fast: no third-party player. Vertical by
+ * default; a landscape video fills the column at 16:9.
+ *
+ * Loading: the poster is the first paint. The video file isn't requested until
+ * the page has finished loading and the browser is idle, so it never competes
+ * with the page itself; a tap before then fetches it straight away.
+ *
  * It plays muted and looped while it is on screen, like a reel in a feed, and
- * a tap turns the sound on. With reduced motion or Save-Data it waits for a
- * tap instead. The poster stays underneath until the first frame is ready,
- * then the video fades in over it.
+ * pauses off screen. A tap turns the sound on. With reduced motion or Save-Data
+ * it waits for a tap instead. The poster stays underneath until the first
+ * frame is ready, then the video fades in over it.
  */
 export default function Reel({
   src,
@@ -35,6 +41,18 @@ export default function Reel({
   const [ready, setReady] = useState(false); // first frame painted
   const [waiting, setWaiting] = useState(false); // autoplay off: show a play button
   const started = useRef(false);
+  const loaded = useRef(false);
+  const visible = useRef(false);
+  const wide = w > h;
+
+  // Attach the file once; safe to call more than once.
+  const load = () => {
+    const v = video.current;
+    if (!v || loaded.current) return;
+    loaded.current = true;
+    v.src = src;
+    v.load();
+  };
 
   useEffect(() => {
     const v = video.current!;
@@ -48,13 +66,30 @@ export default function Reel({
 
     const io = new IntersectionObserver(
       ([e]) => {
+        visible.current = e.isIntersecting;
         if (e.isIntersecting) {
-          if (auto || started.current) v.play().catch(() => setWaiting(true));
+          if (loaded.current && (auto || started.current)) v.play().catch(() => setWaiting(true));
         } else v.pause();
       },
       { threshold: 0.25 },
     );
     io.observe(el);
+
+    // Fetch the video only after the page has loaded and the main thread is free.
+    let idle = 0;
+    let timer = 0;
+    const w8 = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const start = () => {
+      const go = () => {
+        if (!auto) return; // tap to load
+        load();
+        if (visible.current) v.play().catch(() => setWaiting(true));
+      };
+      if (w8.requestIdleCallback) idle = w8.requestIdleCallback(go, { timeout: 1500 });
+      else timer = window.setTimeout(go, 200);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
 
     // A 2px progress line, driven per frame while playing.
     let raf = 0;
@@ -76,16 +111,21 @@ export default function Reel({
     if (v.readyState >= 2) setReady(true);
     return () => {
       io.disconnect();
+      window.removeEventListener("load", start);
+      if (idle && w8.cancelIdleCallback) w8.cancelIdleCallback(idle);
+      clearTimeout(timer);
       cancelAnimationFrame(raf);
       v.removeEventListener("playing", onPlay);
       v.removeEventListener("pause", onPause);
       v.removeEventListener("loadeddata", onReady);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toggle = () => {
     const v = video.current!;
     fx("toggle");
+    load();
     if (v.paused) {
       // A tap is a gesture, so the reel may play with sound from here.
       v.muted = false;
@@ -100,9 +140,9 @@ export default function Reel({
   const action = waiting ? "Play the reel" : muted ? "Turn the reel’s sound on" : "Turn the reel’s sound off";
 
   return (
-    <figure ref={box} className={`tile reel${className ? ` ${className}` : ""}`} data-ready={ready || undefined}>
-      <img className="reel-poster" src={poster} width={w} height={h} alt="" fetchPriority="high" />
-      <video ref={video} className="reel-video" src={src} poster={poster} width={w} height={h} loop playsInline preload="auto" aria-label={label} />
+    <figure ref={box} className={`tile reel${wide ? " reel-wide" : ""}${className ? ` ${className}` : ""}`} data-ready={ready || undefined}>
+      <img className="reel-poster" src={poster} width={w} height={h} alt="" fetchPriority="high" decoding="async" />
+      <video ref={video} className="reel-video" width={w} height={h} loop playsInline muted preload="none" aria-label={label} />
       <button type="button" className="reel-hit" onClick={toggle} aria-label={action} aria-pressed={waiting ? undefined : !muted}>
         {waiting ? (
           <span className="reel-play" aria-hidden="true">
