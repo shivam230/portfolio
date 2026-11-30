@@ -4,13 +4,18 @@ import BeamButton from "@/components/BeamButton";
 import BackLink from "@/components/case/BackLink";
 import Carousel from "@/components/case/Carousel";
 import Dial from "@/components/case/Dial";
+import HeroShow from "@/components/case/HeroShow";
 import NextUp from "@/components/case/NextUp";
 import Flipbook from "@/components/case/Flipbook";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
+import { heroSlides } from "@/lib/hero-slides";
 import { CHAPTERS, GUIDE_PAGES, GUIDE_SECTIONS, LEDE, MARK_STEPS, PRODUCT, SOCIAL, WEBSITE } from "@/lib/reql";
 import "../case.css";
 
+
+/** The hero: this cover, then every image on the page in order. */
+const HERO = heroSlides(GUIDE_PAGES, SOCIAL, PRODUCT, WEBSITE);
 
 export const metadata: Metadata = {
   title: "reql — Shivam Itankar",
@@ -70,9 +75,9 @@ export default function ReqlCase() {
                 <span className="row-year">2026</span>
               </div>
             </div>
-            <div className="tile cs-hero enter" style={{ ["--d" as string]: "280ms" }}>
+            <HeroShow className="tile cs-hero enter" style={{ ["--d" as string]: "280ms" }} slides={HERO}>
               <Logo className="cs-hero-logo" />
-            </div>
+            </HeroShow>
           </section>
 
           {/* Brief */}

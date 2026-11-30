@@ -526,16 +526,22 @@ span.cr-item[data-active] {
 }
 
 /* ——— Film: three reel thumbnails with titles under the row, each opening on Instagram ——— */
+/* Placed by Crown.tsx under the row, turning with it like the row's own title */
 .cr-thumbs {
   position: absolute;
-  left: var(--wheel-ax, 280px);
-  top: calc(50% + 32px);
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
   display: flex;
   gap: 9px;
   margin: 0;
   padding: 0;
   list-style: none;
   pointer-events: auto;
+  will-change: transform, opacity;
+}
+.cr-stage:not([data-ready]) .cr-thumbs {
+  opacity: 0;
 }
 .cr-thumb {
   display: flex;
@@ -599,7 +605,6 @@ span.cr-item[data-active] {
 }
 @media (max-width: 719px) {
   .cr-thumbs {
-    top: calc(50% + 64px);
     width: calc(100vw - var(--wheel-ax, 56px) - 20px);
   }
   .cr-thumbs li {

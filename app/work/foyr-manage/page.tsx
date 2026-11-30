@@ -4,12 +4,17 @@ import BeamButton from "@/components/BeamButton";
 import BackLink from "@/components/case/BackLink";
 import Carousel from "@/components/case/Carousel";
 import Dial from "@/components/case/Dial";
+import HeroShow from "@/components/case/HeroShow";
 import NextUp from "@/components/case/NextUp";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
+import { heroSlides } from "@/lib/hero-slides";
 import { CHAPTERS, DESKTOP, LEDE, MOBILE, SITE_URL } from "@/lib/foyr";
 import "../case.css";
 import "./foyr.css";
+
+/** The hero: this cover, then every image on the page in order. */
+const HERO = heroSlides(DESKTOP, MOBILE);
 
 export const metadata: Metadata = {
   title: "Foyr Manage — Shivam Itankar",
@@ -54,9 +59,9 @@ export default function FoyrManageCase() {
                 <span className="row-year">2026</span>
               </div>
             </div>
-            <div className="tile cs-hero enter" style={{ ["--d" as string]: "280ms" }}>
+            <HeroShow className="tile cs-hero enter" style={{ ["--d" as string]: "280ms" }} slides={HERO}>
               <img className="fm-hero-logo" src="/work/foyr-manage/brand/foyr-manage.svg" width={339} height={53} alt="Foyr Manage" />
-            </div>
+            </HeroShow>
           </section>
 
           {/* Brief */}

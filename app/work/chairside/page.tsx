@@ -4,10 +4,12 @@ import BeamButton from "@/components/BeamButton";
 import BackLink from "@/components/case/BackLink";
 import Carousel from "@/components/case/Carousel";
 import Dial from "@/components/case/Dial";
+import HeroShow from "@/components/case/HeroShow";
 import NextUp from "@/components/case/NextUp";
 import Flipbook from "@/components/case/Flipbook";
 import SoundSwitch from "@/components/case/SoundSwitch";
 import { socials } from "@/lib/data";
+import { heroSlides } from "@/lib/hero-slides";
 import {
   CHAPTERS,
   DECK,
@@ -23,6 +25,9 @@ import {
 } from "@/lib/chairside";
 import "../case.css";
 import "./chairside.css";
+
+/** The hero: this cover, then every image on the page in order. */
+const HERO = heroSlides(SCREENS, PLAY, SOCIAL, DECK);
 
 export const metadata: Metadata = {
   title: "Chairside — Shivam Itankar",
@@ -135,12 +140,12 @@ export default function ChairsideCase() {
                 <span className="row-year">2026</span>
               </div>
             </div>
-            <div className="tile cs-hero ch-hero enter" style={{ ["--d" as string]: "280ms" }}>
+            <HeroShow className="tile cs-hero ch-hero enter" style={{ ["--d" as string]: "280ms" }} slides={HERO}>
               <Lockup className="ch-hero-lockup" />
               <a className="ch-play" href={PLAY_URL} target="_blank" rel="noopener noreferrer">
                 <img src="/work/chairside/brand/google-play-badge.webp" width={162} height={54} alt="Live on Google Play" />
               </a>
-            </div>
+            </HeroShow>
           </section>
 
           {/* Brief */}

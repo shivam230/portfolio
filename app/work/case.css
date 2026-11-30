@@ -174,6 +174,51 @@
   height: auto;
 }
 
+/* Hero slideshow (HeroShow): the cover, then every image from the page, each one
+   dissolving into the next in place. No movement, nothing slides. */
+.hs-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 1100ms ease-in-out,
+    visibility 0s linear 0s;
+}
+[data-slide="image"] > .hs-cover {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1100ms ease-in-out,
+    visibility 0s linear 1100ms;
+}
+.hs-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1100ms ease-in-out;
+}
+/* Phone screens and posts sit whole in the middle, on the hero's own background */
+.hs-img[data-fit="contain"] {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  height: 84%;
+  max-width: 92%;
+  translate: -50% -50%;
+  border-radius: 10px;
+  outline: 1px solid oklch(1 0 0 / 0.1);
+  outline-offset: -1px;
+}
+.hs-img[data-on="true"] {
+  opacity: 1;
+}
+
 /* ——— Sections ——— */
 .cs-sec {
   display: flex;

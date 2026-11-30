@@ -106,13 +106,17 @@ function measure(): Metrics {
   };
 }
 
-/** Sit a label on the rim: its left-middle on the circle, reading outward along the spoke. */
-function put(el: HTMLElement, ax: number, cy: number, r: number, th: number, op: number) {
+/**
+ * Sit a label on the rim: its left-middle on the circle, reading outward along the spoke.
+ * `drop` hangs something below a row instead (Film's thumbnails), turning with it.
+ */
+function put(el: HTMLElement, ax: number, cy: number, r: number, th: number, op: number, drop?: number) {
   const c = Math.cos(th);
   const s = Math.sin(th);
   const x = ax - r + r * c;
   const y = cy + r * s;
-  el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${th.toFixed(4)}rad) translateY(-50%)`;
+  const tail = drop === undefined ? "translateY(-50%)" : `translateY(${drop.toFixed(2)}px)`;
+  el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${th.toFixed(4)}rad) ${tail}`;
   el.style.opacity = op.toFixed(3);
   el.style.visibility = op < 0.01 ? "hidden" : "";
 }
@@ -176,6 +180,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   const stage = useRef<HTMLDivElement>(null);
   const navEls = useRef<(HTMLButtonElement | null)[]>([]);
   const itemEls = useRef<(HTMLElement | null)[][]>(sections.map(() => []));
+  const thumbEls = useRef<(HTMLElement | null)[]>([]);
   const metrics = useRef<Metrics | null>(null);
   const secRef = useRef(0);
   const reduce = useRef(false);
@@ -187,6 +192,8 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     exit: sections.map(() => 0), // extra turn on a list that is leaving
     exitTarget: sections.map(() => 0),
     extra: sections.map(() => 0), // room under the active row on phones, where its details wrap
+    shift: sections.map(() => 0), // a list's centre, moved up so a row with thumbnails under it sits centred as one block
+    drop: sections.map(() => 0), // how far below its row the thumbnails hang
     pull: 0, // -1…1, resistance at a list's end (shown, eased)
     pullTarget: 0,
     navOnly: false, // the pull shows on the nav only (touch drags overshoot the list themselves; nav scrolling leaves the list alone)
@@ -211,14 +218,40 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       });
     }
     const cur = secRef.current;
+    const arcOf = (s: number, k: number) => k * M.spacing + (k > 0 ? Math.min(k, 1) * A.extra[s] : 0);
     itemEls.current.forEach((els, s) => {
       const p = A.pos[s] + A.exit[s] + (s === cur && !A.navOnly ? PULL_LIST * A.pull : 0);
+      const cy = M.cy + A.shift[s];
       els.forEach((el, i) => {
         if (!el) return;
         const k = i - p;
-        const arc = k * M.spacing + (k > 0 ? Math.min(k, 1) * A.extra[s] : 0);
-        put(el, M.listAx, M.cy, M.r, arc / M.r, fade(LIST_FADE, Math.abs(k)));
+        put(el, M.listAx, cy, M.r, arcOf(s, k) / M.r, fade(LIST_FADE, Math.abs(k)));
       });
+      // Thumbnails ride with their row: they turn in, settle and leave exactly as it does.
+      const th = thumbEls.current[s];
+      if (th) {
+        const k = A.target[s] - p;
+        put(th, M.listAx, cy, M.r, arcOf(s, k) / M.r, fade(LIST_FADE, Math.abs(k)), A.drop[s]);
+      }
+    });
+  }, []);
+
+  /*
+   * A row with thumbnails under it (Film) is centred as one block, as in Figma: the
+   * thumbnails hang 18px under the row (under its wrapped details on phones), and the
+   * list's centre moves up by half of what hangs below.
+   */
+  const measureThumbs = useCallback(() => {
+    const M = metrics.current;
+    if (!M) return;
+    const A = anim.current;
+    thumbEls.current.forEach((th, s) => {
+      if (!th) return;
+      const row = itemEls.current[s]?.[A.target[s]];
+      const half = (row?.offsetHeight ?? 28) / 2;
+      const det = M.mobile ? (row?.querySelector<HTMLElement>(".cr-det")?.offsetHeight ?? 0) : 0;
+      A.drop[s] = M.mobile ? half + 6 + det + 18 : half + 18;
+      A.shift[s] = -(A.drop[s] + th.offsetHeight - half) / 2;
     });
   }, []);
 
@@ -268,9 +301,13 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
   }, [tick]);
 
   const ids = useRef(sections.map((s) => s.id)).current;
-  /** Show the hint on section i, unless it has shown there already (or it's the last one). */
+  /**
+   * Show the hint on section i: once when the section comes in, and once more when its
+   * last row is reached ("end"), since that's where scrolling on carries to the next one.
+   * Never on the last section: nothing comes after it.
+   */
   const showHint = useCallback(
-    (i: number) => {
+    (i: number, at: "in" | "end" = "in") => {
       if (!seenHints.current) {
         try {
           seenHints.current = new Set(JSON.parse(sessionStorage.getItem(HINTS_SEEN) ?? "[]") as string[]);
@@ -279,11 +316,12 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
         }
       }
       const seen = seenHints.current;
-      if (i >= N - 1 || seen.has(ids[i])) {
-        setHint(null);
+      const key = at === "end" ? `${ids[i]}:end` : ids[i];
+      if (i >= N - 1 || seen.has(key)) {
+        if (at === "in") setHint(null);
         return;
       }
-      seen.add(ids[i]);
+      seen.add(key);
       try {
         sessionStorage.setItem(HINTS_SEEN, JSON.stringify([...seen]));
       } catch {
@@ -300,10 +338,13 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       anim.current.target[s] = i;
       setAct((prev) => (prev[s] === i ? prev : prev.map((v, j) => (j === s ? i : v))));
       hintEl.current?.setAttribute("data-gone", ""); // turning rows: they've got it
+      if (i === counts[s] - 1 && counts[s] > 1) showHint(s, "end"); // the last row: from here it carries on
       fx("tick");
       kick();
     },
-    [kick],
+    // counts is derived from props and stable for the page's life
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [kick, showHint],
   );
 
   const goSection = useCallback(
@@ -438,6 +479,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
       metrics.current = M;
       stage.current?.style.setProperty("--list-ax", `${M.mobile ? 20 : M.listAx}px`);
       stage.current?.style.setProperty("--wheel-ax", `${M.listAx}px`);
+      measureThumbs();
       paint();
     };
     onResize();
@@ -494,11 +536,12 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
     const el = itemEls.current[sec]?.[act[sec]];
     const det = el?.querySelector<HTMLElement>(".cr-det");
     anim.current.extra[sec] = M?.mobile && det ? det.offsetHeight + 12 : 0;
+    measureThumbs();
     paint();
     // Keep keyboard focus on the active row as the crown turns.
     const f = document.activeElement;
     if (f instanceof HTMLElement && f.classList.contains("cr-item") && el && f !== el) el.focus({ preventScroll: true });
-  }, [sec, act, paint]);
+  }, [sec, act, paint, measureThumbs]);
 
   // Sound: on by default for every visit. It wakes on the first click, tap or key
   // anywhere; until then the switch says so instead of claiming to be on.
@@ -1064,7 +1107,13 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
               </ul>
             )}
             {s.thumbs && s.thumbs.length > 0 && (
-              <ul className="cr-thumbs" aria-label={`${s.label}: reels`}>
+              <ul
+                className="cr-thumbs"
+                aria-label={`${s.label}: reels`}
+                ref={(el) => {
+                  thumbEls.current[si] = el;
+                }}
+              >
                 {s.thumbs.map((t) => (
                   <li key={t.href}>
                     <a className="cr-thumb" href={t.href} target="_blank" rel="noopener noreferrer" onClick={() => fx("open")}>

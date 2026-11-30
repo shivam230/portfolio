@@ -79,8 +79,8 @@ export const services = ["Branding", "Websites", "Product design", "Apps", "Film
 export type Film = { title: string; href: string; thumb: string };
 export const films: Film[] = [
   { title: "Dry Phase Ep 3", href: "https://www.instagram.com/reel/DX9dzA-NszH/", thumb: "/film/dry-phase-ep-3.webp" },
-  { title: "Claude Anthem", href: "https://www.instagram.com/reel/DgKIEHHoyJf/", thumb: "/film/claude-anthem.webp" },
-  { title: "Cinematic Trek", href: "https://www.instagram.com/reel/DYkJGauqZNH/", thumb: "/film/cinematic-trek.webp" },
+  { title: "Claude Anthem", href: "https://www.instagram.com/reel/DYkJGauqZNH/", thumb: "/film/claude-anthem.webp" },
+  { title: "Cinematic Trek", href: "https://www.instagram.com/reel/DgKIEHHoyJf/", thumb: "/film/cinematic-trek.webp" },
 ];
 
 export const socials = {
