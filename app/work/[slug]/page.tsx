@@ -6,8 +6,9 @@ import { ArrowLeft, ArrowUpRight } from "@/components/icons";
 import { projects } from "@/lib/data";
 
 export function generateStaticParams() {
-  // reql and Chairside have their own pages at /work/reql and /work/chairside.
-  return projects.filter((p) => p.slug !== "reql" && p.slug !== "chairside").map((p) => ({ slug: p.slug }));
+  // reql, Chairside and Foyr Manage have their own pages under /work.
+  const own = ["reql", "chairside", "foyr-manage"];
+  return projects.filter((p) => !own.includes(p.slug)).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

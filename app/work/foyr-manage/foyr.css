@@ -1,0 +1,23 @@
+/* Foyr Manage case study: the bits the shared case styles don't cover. */
+
+/* Hero: the foyr manage wordmark, centred on Ink at the width it has in Figma */
+.fm-hero-logo {
+  width: 40.3%;
+  height: auto;
+}
+
+/* The phone screens are site frames, not app screens: same 12px corners as the desktop frames */
+.fm .car[data-kind="phones"] .car-item {
+  border-radius: 12px;
+}
+
+/* A jump to Mobile from the dial lands like a section does */
+.fm-mobile {
+  scroll-margin-top: 96px;
+}
+
+@media (max-width: 639px) {
+  .fm-hero-logo {
+    width: 52%;
+  }
+}
