@@ -525,7 +525,7 @@ span.cr-item[data-active] {
   position: relative;
 }
 
-/* ——— Film: three reel thumbnails under the row, each opening on Instagram ——— */
+/* ——— Film: three reel thumbnails with titles under the row, each opening on Instagram ——— */
 .cr-thumbs {
   position: absolute;
   left: var(--wheel-ax, 280px);
@@ -538,57 +538,63 @@ span.cr-item[data-active] {
   pointer-events: auto;
 }
 .cr-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 149px;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease-out);
+}
+.cr-thumb-img {
   position: relative;
   display: block;
-  width: 149px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--surface-1, #141414);
-  -webkit-tap-highlight-color: transparent;
+  background: var(--surface);
 }
-.cr-thumb::after {
+/* hairline inside the edge, pure white at low alpha (better-ui image outline) */
+.cr-thumb-img::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.1);
   pointer-events: none;
 }
-.cr-thumb img {
+.cr-thumb-img img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 320ms var(--ease-out);
 }
-.cr-thumb-play {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.5);
-  color: #fff;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-.cr-thumb-play svg {
-  transform: translateX(1px);
+.cr-thumb-title {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--text-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 150ms ease;
 }
 .cr-thumb:active {
   transform: scale(0.98);
 }
 .cr-thumb:focus-visible {
+  outline: none;
+}
+.cr-thumb:focus-visible .cr-thumb-img {
   outline: 2px solid var(--text-1);
   outline-offset: 3px;
 }
-@media (hover: hover) {
-  .cr-thumb:hover img {
+@media (hover: hover) and (pointer: fine) {
+  .cr-thumb:hover .cr-thumb-img img {
     transform: scale(1.04);
+  }
+  .cr-thumb:hover .cr-thumb-title {
+    color: var(--text-1);
   }
 }
 @media (max-width: 719px) {

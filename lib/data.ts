@@ -75,12 +75,12 @@ export const apps: App[] = [
 export const services = ["Branding", "Websites", "Product design", "Apps", "Film"];
 
 /** Film: three reels shown as thumbnails under @visualsby_shivam; each opens on Instagram.
- *  A reel shows once its cover is in public/film/ (set `thumb`). */
-export type Film = { href: string; thumb?: string; alt: string };
+ *  Covers come from the Figma Film frame, exported at 4× into public/film/. */
+export type Film = { title: string; href: string; thumb: string };
 export const films: Film[] = [
-  { href: "https://www.instagram.com/reel/DX9dzA-NszH/", alt: "Reel 1 on Instagram" },
-  { href: "https://www.instagram.com/reel/DgKIEHHoyJf/", alt: "Reel 2 on Instagram" },
-  { href: "https://www.instagram.com/reel/DYkJGauqZNH/", alt: "Reel 3 on Instagram" },
+  { title: "Dry Phase Ep 3", href: "https://www.instagram.com/reel/DX9dzA-NszH/", thumb: "/film/dry-phase-ep-3.webp" },
+  { title: "Claude Anthem", href: "https://www.instagram.com/reel/DgKIEHHoyJf/", thumb: "/film/claude-anthem.webp" },
+  { title: "Cinematic Trek", href: "https://www.instagram.com/reel/DYkJGauqZNH/", thumb: "/film/cinematic-trek.webp" },
 ];
 
 export const socials = {

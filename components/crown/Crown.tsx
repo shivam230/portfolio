@@ -28,8 +28,8 @@ export type CrownItem = {
   arrow?: "right" | "upright";
 };
 
-/** A thumbnail under a section's list (Film), opening outside the site. */
-export type CrownThumb = { href: string; src: string; alt: string };
+/** A thumbnail with its title under a section's list (Film), opening outside the site. */
+export type CrownThumb = { href: string; src: string; title: string };
 
 /** A screen. Intro has no items; every other section is a list wheel. */
 export type CrownSection = { id: string; label: string; items: CrownItem[]; thumbs?: CrownThumb[] };
@@ -1068,11 +1068,13 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
                 {s.thumbs.map((t) => (
                   <li key={t.href}>
                     <a className="cr-thumb" href={t.href} target="_blank" rel="noopener noreferrer" onClick={() => fx("open")}>
-                      <img src={t.src} alt={t.alt} width={447} height={252} loading="lazy" decoding="async" />
-                      <span className="cr-thumb-play" aria-hidden="true">
-                        <svg viewBox="0 0 20 22" width="10" height="11">
-                          <path d="M2 1.5v19l17-9.5z" fill="currentColor" />
-                        </svg>
+                      <span className="cr-thumb-img">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={t.src} alt="" width={596} height={336} loading="lazy" decoding="async" />
+                      </span>
+                      <span className="cr-thumb-title">
+                        {t.title}
+                        <span className="sr-only">, reel on Instagram</span>
                       </span>
                     </a>
                   </li>

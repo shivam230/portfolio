@@ -7,7 +7,7 @@ import Duo from "@/components/Duo";
 import {
   IconEmail, IconInstagram, IconInstagramColor, IconLinkedIn, IconLinkedInColor, IconPhone, IconX,
 } from "@/components/brand";
-import { apps, EMAIL, FILM_LINE, PHONE, projects, services, socials } from "@/lib/data";
+import { apps, EMAIL, FILM_LINE, films, PHONE, projects, services, socials } from "@/lib/data";
 
 /**
  * Section title split into words, so each word can blur in on reveal
@@ -64,6 +64,22 @@ export default function Home() {
           <p className="body">{FILM_LINE}</p>
           <ul className="list" aria-label="Film">
             <AppRow a={{ name: "@visualsby_shivam", line: "Reels, vlogs and brand films", store: "instagram", href: socials.instagram }} />
+          </ul>
+          <ul className="film-strip" aria-label="Reels">
+            {films.map((f) => (
+              <li key={f.href}>
+                <a className="film-card" href={f.href} target="_blank" rel="noopener noreferrer">
+                  <span className="film-img">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={f.thumb} alt="" width={596} height={336} loading="lazy" decoding="async" />
+                  </span>
+                  <span className="film-title">
+                    {f.title}
+                    <span className="sr-only">, reel on Instagram</span>
+                  </span>
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
 

@@ -39,7 +39,7 @@ export default function CrownPage() {
       items: [
         { name: "@visualsby_shivam", line: FILM_LINE, href: socials.instagram, external: true, mark: "instagram", arrow: "upright" },
       ],
-      thumbs: films.filter((f) => f.thumb).map((f) => ({ href: f.href, src: f.thumb!, alt: f.alt })),
+      thumbs: films.map((f) => ({ href: f.href, src: f.thumb, title: f.title })),
     },
     { id: "services", label: "Services", items: services.map((s) => ({ name: s })) },
     {
