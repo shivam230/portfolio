@@ -28,6 +28,14 @@ const nextConfig: NextConfig = {
       // The curved-nav site used to live at /crown; it's the home page now.
       // Browsers keep the #section/row part across the redirect.
       { source: "/crown", destination: "/", permanent: true },
+      // The site moved to its own domain: the old link keeps working and passes its
+      // search standing on. Preview deployments have other hosts and are untouched.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "shivam-itankar.vercel.app" }],
+        destination: "https://www.visualsbyshivam.com/:path*",
+        permanent: true,
+      },
     ];
   },
   async headers() {

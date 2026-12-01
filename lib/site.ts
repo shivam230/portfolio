@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { EMAIL, socials } from "./data";
 
-/** The production address (Vercel sets this at build); localhost while developing. */
-export const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
+/** The site's one address. Every build on Vercel points canonicals, the sitemap and
+ * social cards here; the bare domain and the old .vercel.app link redirect to it. */
+export const DOMAIN = "www.visualsbyshivam.com";
+export const SITE = process.env.VERCEL ? `https://${DOMAIN}` : "http://localhost:3000";
 
 export const NAME = "Shivam Itankar";
 export const TITLE = "Shivam Itankar - Creative Design Engineer";
