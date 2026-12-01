@@ -1,7 +1,7 @@
 export const EMAIL = "contact@studio4by5.com";
 export const PHONE = { display: "+91 73505 77474", href: "tel:+917350577474" };
-// Swap for a Cal.com / Calendly link when you have one.
-export const BOOK_URL = `mailto:${EMAIL}?subject=${encodeURIComponent("Let's talk")}`;
+/** "Book a call" opens Shivam's Calendly to pick a slot. */
+export const BOOK_URL = "https://calendly.com/shi123itankar/new-meeting";
 
 export type Project = {
   slug: string;

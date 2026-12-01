@@ -13,6 +13,8 @@ export default function BookCall() {
     <a
       ref={ref}
       href={BOOK_URL}
+      target="_blank"
+      rel="noopener noreferrer"
       className="btn btn-primary magnet"
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;
