@@ -802,7 +802,7 @@ html.viewer-open {
   display: none;
 }
 
-/* ——— Phones and tablets: the home page's header and curved menu, for chapters ——— */
+/* ——— Phones and tablets: the home page's header and curved menu of sections ——— */
 @media (max-width: 1023px) {
   .cs-mnav {
     display: block;
@@ -929,24 +929,6 @@ html.viewer-open {
   .cs-menu-item[aria-current="true"],
   .cs-menu-item:active {
     color: var(--text-1);
-  }
-  /* "All work" leads with its back chevron */
-  .cs-menu-back {
-    display: inline-flex;
-    align-items: center;
-  }
-  /* Sized and weighted to the 28px label, level with its capitals rather than the line box */
-  .cs-menu-arrow {
-    display: flex;
-    margin: 0 -4px 0 -9px;
-    translate: 0 -3px;
-  }
-  .cs-menu-arrow svg {
-    width: 32px;
-    height: 32px;
-  }
-  .cs-menu-arrow path {
-    stroke-width: 2.2;
   }
   .cs-menu-item:focus-visible {
     outline: none;

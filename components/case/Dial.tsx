@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fx, prefersReducedMotion } from "@/lib/fx";
-import BackLink, { type BackList } from "./BackLink";
+import { NAV } from "@/lib/nav";
+import BackLink, { type BackList, useBackList } from "./BackLink";
 
 /*
  * The chapters dial: the home page's wheel, listing this page's chapters.
@@ -14,8 +15,9 @@ import BackLink, { type BackList } from "./BackLink";
  * the wheel stops at Overview. It turns away and fades like any row.
  *
  * Below 1024px there's no room for the wheel, so the page gets the home page's phone
- * header instead: the chapter you're reading at the top left, and a tap on it drops
- * every chapter in from the top on the same curved list as the home page's menu.
+ * header instead: the section this page belongs to (Work or Builds) at the top left, and a
+ * tap on it drops the site's sections in from the top on the same curved list as the home
+ * page's menu, with this one lit. Its own section goes back to this page's row in the list.
  */
 
 const R = 170;
@@ -60,8 +62,9 @@ export default function Dial({
   // Rendered into <body>, outside the page wrapper, so it sits above the edge blur.
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => setHost(document.body), []);
-  // Phones: the chapter on the header, and the menu of chapters
-  const [cur, setCur] = useState(1);
+  // Phones: the section on the header, and the menu of sections
+  const list = useBackList(back.list, back.item);
+  const cur = Math.max(0, NAV.findIndex((n) => n.id === list));
   const [menu, setMenu] = useState(false);
   const menuOpen = useRef(false);
   const head = useRef<HTMLElement>(null);
@@ -69,7 +72,6 @@ export default function Dial({
   const menuEls = useRef<(HTMLElement | null)[]>([]);
   const menuAnim = useRef({ p: 0, from: 0, to: 0, t0: 0, dur: 0, raf: 0 });
   const menuSwipe = useRef(0);
-  const goRef = useRef<(k: number) => void>(() => {});
 
   useEffect(() => {
     const nav = root.current;
@@ -160,14 +162,12 @@ export default function Dial({
         lockTimer = window.setTimeout(() => {
           release();
           active = read();
-          setCur(active);
           kick();
         }, 160);
         return;
       }
       if (k !== active) {
         active = k;
-        setCur(k);
         setHash(k);
         if (wide.matches) fx("tick");
         kick();
@@ -180,7 +180,6 @@ export default function Dial({
       if (!s) return;
       lock = k;
       active = k;
-      setCur(k);
       setHash(k);
       const top = k === 1 ? 0 : s.getBoundingClientRect().top + window.scrollY - TOP;
       window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
@@ -275,8 +274,6 @@ export default function Dial({
     measure();
     active = read();
     pos = active;
-    setCur(active);
-    goRef.current = goTo;
     paint();
     nav.setAttribute("data-ready", "");
     head.current?.toggleAttribute("data-scrolled", window.scrollY > 8);
@@ -295,8 +292,8 @@ export default function Dial({
     };
   }, [host, chapters, N]);
 
-  /* ——— Phones: the curved chapter menu ——— */
-  const rows = N + 1; // All work, then the chapters
+  /* ——— Phones: the curved menu of the site's sections ——— */
+  const rows = NAV.length;
 
   /** Place the menu rows for the current progress (0 shut … 1 open). */
   const paintMenu = useCallback(() => {
@@ -364,22 +361,33 @@ export default function Dial({
   }, [menu, cur, rows, setMenuOpen]);
 
   // Widening past the phone layout brings the wheel back: the menu isn't needed.
+  // Coming Back to this page from the one a section opened, it's put away too.
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1024px)");
     const onChange = () => wide.matches && menuOpen.current && setMenuOpen(false, false, false);
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted || !menuOpen.current) return;
+      setMenuOpen(false, false, false);
+      const M = menuAnim.current;
+      cancelAnimationFrame(M.raf);
+      M.p = 0;
+      paintMenu();
+    };
     wide.addEventListener("change", onChange);
+    window.addEventListener("pageshow", onShow);
     const M = menuAnim.current;
     return () => {
       wide.removeEventListener("change", onChange);
+      window.removeEventListener("pageshow", onShow);
       cancelAnimationFrame(M.raf);
     };
-  }, [setMenuOpen]);
+  }, [setMenuOpen, paintMenu]);
 
   if (!host) return null;
-  const label = chapters[cur - 1]?.label ?? chapters[0].label;
+  const label = NAV[cur].label;
   return createPortal(
     <>
-      {/* Phones: the chapter you're in, top left, as on the home page */}
+      {/* Phones: the section this page belongs to, top left, as on the home page */}
       <header className="cs-mnav" ref={head}>
         <button
           type="button"
@@ -387,7 +395,7 @@ export default function Dial({
           ref={headBtn}
           aria-expanded={menu}
           aria-controls="cs-menu"
-          aria-label={`${label}, jump to a chapter`}
+          aria-label={`${label}, go to a section`}
           onClick={() => setMenuOpen(!menuOpen.current)}
         >
           <span>{label}</span>
@@ -411,34 +419,19 @@ export default function Dial({
         }}
       >
         <div className="cs-menu-bg" onClick={() => setMenuOpen(false)} />
-        <ul className="cs-menu-list" aria-label="Chapters">
-          <li>
-            <BackLink
-              className="cs-menu-item cs-menu-back"
-              arrowClassName="cs-menu-arrow"
-              list={back.list}
-              item={back.item}
-              ref={(el) => void (menuEls.current[0] = el)}
-            />
-          </li>
-          {chapters.map((c, i) => (
-            <li key={c.id}>
-              <button
-                type="button"
+        <ul className="cs-menu-list" aria-label="Sections">
+          {NAV.map((n, i) => (
+            <li key={n.id}>
+              <a
                 className="cs-menu-item"
-                ref={(el) => void (menuEls.current[i + 1] = el)}
-                aria-current={i + 1 === cur ? "true" : undefined}
-                onClick={() => {
-                  const going = i + 1 !== cur;
-                  setMenuOpen(false, false, !going);
-                  if (going) {
-                    fx("tick");
-                    goRef.current(i + 1);
-                  }
-                }}
+                // Intro is the bare home page; this page's own section lands back on its row.
+                href={i === 0 ? "/" : i === cur ? `/#${n.id}/${back.item}` : `/#${n.id}`}
+                ref={(el) => void (menuEls.current[i] = el)}
+                aria-current={i === cur ? "true" : undefined}
+                onClick={() => fx("open")}
               >
-                {c.label}
-              </button>
+                {n.label}
+              </a>
             </li>
           ))}
         </ul>

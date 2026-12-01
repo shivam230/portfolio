@@ -16,6 +16,20 @@ export const CROWN_FROM = "crown-from";
  * opens Builds with ScriptFloww centred. A page that sits in two lists (Chairside is in
  * Work and Builds) goes back to whichever one the visitor opened it from.
  */
+/** The list this page belongs to for this visit: its own, or the one it was opened from. */
+export function useBackList(list: BackList, item: string): BackList {
+  const [to, setTo] = useState<BackList>(list);
+  useEffect(() => {
+    try {
+      const from = JSON.parse(sessionStorage.getItem(CROWN_FROM) ?? "null") as { sec?: string; key?: string } | null;
+      if (from?.key === item && (from.sec === "work" || from.sec === "builds")) setTo(from.sec);
+    } catch {
+      /* storage blocked: the page's own list it is */
+    }
+  }, [item]);
+  return to;
+}
+
 export default function BackLink({
   className,
   arrowClassName,
@@ -29,15 +43,7 @@ export default function BackLink({
   item: string;
   ref?: Ref<HTMLAnchorElement>;
 }) {
-  const [to, setTo] = useState<BackList>(list);
-  useEffect(() => {
-    try {
-      const from = JSON.parse(sessionStorage.getItem(CROWN_FROM) ?? "null") as { sec?: string; key?: string } | null;
-      if (from?.key === item && (from.sec === "work" || from.sec === "builds")) setTo(from.sec);
-    } catch {
-      /* storage blocked: the page's own list it is */
-    }
-  }, [item]);
+  const to = useBackList(list, item);
   return (
     <a ref={ref} href={`/#${to}/${item}`} className={className} onClick={() => fx("open")}>
       <span className={arrowClassName} aria-hidden="true">
