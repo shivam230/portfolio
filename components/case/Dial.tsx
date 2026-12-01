@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fx, prefersReducedMotion } from "@/lib/fx";
 import BackLink, { type BackList } from "./BackLink";
@@ -12,12 +12,33 @@ import BackLink, { type BackList } from "./BackLink";
  * Click a chapter, or scroll over the dial, to glide straight to it.
  * "All work" (or "All builds") rides one notch above Overview but is never the active row:
  * the wheel stops at Overview. It turns away and fades like any row.
+ *
+ * Below 1024px there's no room for the wheel, so the page gets the home page's phone
+ * header instead: the chapter you're reading at the top left, and a tap on it drops
+ * every chapter in from the top on the same curved list as the home page's menu.
  */
 
 const R = 170;
 const STEP = (16 * Math.PI) / 180;
 const FADE = [1, 1, 0.5, 0.25, 0.12, 0.05, 0];
 const TOP = 96; // where a chapter lands when you jump to it
+
+// The phone menu: same rim, spacing and timing as the home page's (Crown.tsx).
+// Longer lists get a wider rim, so the first and last rows tilt no more than
+// the home page's do with its six.
+const MENU_R = 300;
+const MENU_TILT = (2.5 * 52) / 300; // the home menu's outermost angle
+const MENU_GAP = 52;
+const MENU_TOP = 112;
+const MENU_STAGGER = 0.1;
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+function putOnRim(el: HTMLElement, ax: number, cy: number, r: number, th: number, op: number) {
+  const x = ax - r + r * Math.cos(th);
+  const y = cy + r * Math.sin(th);
+  el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${th.toFixed(4)}rad) translateY(-50%)`;
+  el.style.opacity = op.toFixed(3);
+  el.style.visibility = op < 0.01 ? "hidden" : "";
+}
 
 const fade = (d: number) => {
   const i = Math.floor(d);
@@ -39,6 +60,16 @@ export default function Dial({
   // Rendered into <body>, outside the page wrapper, so it sits above the edge blur.
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => setHost(document.body), []);
+  // Phones: the chapter on the header, and the menu of chapters
+  const [cur, setCur] = useState(1);
+  const [menu, setMenu] = useState(false);
+  const menuOpen = useRef(false);
+  const head = useRef<HTMLElement>(null);
+  const headBtn = useRef<HTMLButtonElement>(null);
+  const menuEls = useRef<(HTMLElement | null)[]>([]);
+  const menuAnim = useRef({ p: 0, from: 0, to: 0, t0: 0, dur: 0, raf: 0 });
+  const menuSwipe = useRef(0);
+  const goRef = useRef<(k: number) => void>(() => {});
 
   useEffect(() => {
     const nav = root.current;
@@ -120,6 +151,8 @@ export default function Dial({
     };
 
     const onScroll = () => {
+      // Phones: once the page moves, the header gets a backdrop so text can pass under it
+      head.current?.toggleAttribute("data-scrolled", window.scrollY > 8);
       const k = read();
       if (lock !== null) {
         // Gliding after a click or a turn: stay on the target until the page settles there.
@@ -127,12 +160,14 @@ export default function Dial({
         lockTimer = window.setTimeout(() => {
           release();
           active = read();
+          setCur(active);
           kick();
         }, 160);
         return;
       }
       if (k !== active) {
         active = k;
+        setCur(k);
         setHash(k);
         if (wide.matches) fx("tick");
         kick();
@@ -145,6 +180,7 @@ export default function Dial({
       if (!s) return;
       lock = k;
       active = k;
+      setCur(k);
       setHash(k);
       const top = k === 1 ? 0 : s.getBoundingClientRect().top + window.scrollY - TOP;
       window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
@@ -239,8 +275,11 @@ export default function Dial({
     measure();
     active = read();
     pos = active;
+    setCur(active);
+    goRef.current = goTo;
     paint();
     nav.setAttribute("data-ready", "");
+    head.current?.toggleAttribute("data-scrolled", window.scrollY > 8);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
@@ -256,8 +295,154 @@ export default function Dial({
     };
   }, [host, chapters, N]);
 
+  /* ——— Phones: the curved chapter menu ——— */
+  const rows = N + 1; // All work, then the chapters
+
+  /** Place the menu rows for the current progress (0 shut … 1 open). */
+  const paintMenu = useCallback(() => {
+    const { p, to } = menuAnim.current;
+    const c = (rows - 1) / 2;
+    const r = Math.max(MENU_R, (c * MENU_GAP) / MENU_TILT);
+    const step = MENU_GAP / r;
+    const thMax = c * step;
+    const ax = 20 + r * (1 - Math.cos(thMax)); // the tucked-back ends land on the 20px margin
+    const cy = MENU_TOP + r * Math.sin(thMax);
+    menuEls.current.forEach((el, i) => {
+      if (!el) return;
+      // Opening, rows arrive top first; closing, they leave bottom first.
+      const li = clamp(p * (1 + MENU_STAGGER * (rows - 1)) - MENU_STAGGER * i, 0, 1);
+      const e = to === 1 ? 1 - (1 - li) ** 3 : li * li;
+      putOnRim(el, ax, cy, r, (i - c - (1 - e) * 1.4) * step, e);
+    });
+  }, [rows]);
+
+  const setMenuOpen = useCallback(
+    (open: boolean, refocus = true, sound = true) => {
+      if (menuOpen.current === open) return;
+      menuOpen.current = open;
+      setMenu(open);
+      const M = menuAnim.current;
+      cancelAnimationFrame(M.raf);
+      M.from = M.p;
+      M.to = open ? 1 : 0;
+      M.t0 = performance.now();
+      M.dur = prefersReducedMotion() ? 0 : open ? 520 : 240;
+      const loop = (t: number) => {
+        const k = M.dur ? clamp((t - M.t0) / M.dur, 0, 1) : 1;
+        M.p = M.from + (M.to - M.from) * k;
+        paintMenu();
+        M.raf = k < 1 ? requestAnimationFrame(loop) : 0;
+      };
+      M.raf = requestAnimationFrame(loop);
+      if (sound) fx("tick");
+      if (open) requestAnimationFrame(() => menuEls.current[cur]?.focus({ preventScroll: true }));
+      else if (refocus) headBtn.current?.focus({ preventScroll: true });
+    },
+    [paintMenu, cur],
+  );
+
+  // While it's open: Escape closes, arrows move between rows, the page underneath stays put.
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        const els = menuEls.current;
+        const at = els.indexOf(document.activeElement as HTMLElement);
+        const to = clamp((at < 0 ? cur : at) + (e.key === "ArrowDown" ? 1 : -1), 0, rows - 1);
+        els[to]?.focus({ preventScroll: true });
+      } else return;
+      e.preventDefault();
+    };
+    const hold = (e: Event) => e.preventDefault();
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("wheel", hold, { passive: false });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", hold);
+    };
+  }, [menu, cur, rows, setMenuOpen]);
+
+  // Widening past the phone layout brings the wheel back: the menu isn't needed.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => wide.matches && menuOpen.current && setMenuOpen(false, false, false);
+    wide.addEventListener("change", onChange);
+    const M = menuAnim.current;
+    return () => {
+      wide.removeEventListener("change", onChange);
+      cancelAnimationFrame(M.raf);
+    };
+  }, [setMenuOpen]);
+
   if (!host) return null;
+  const label = chapters[cur - 1]?.label ?? chapters[0].label;
   return createPortal(
+    <>
+      {/* Phones: the chapter you're in, top left, as on the home page */}
+      <header className="cs-mnav" ref={head}>
+        <button
+          type="button"
+          className="cs-mhead"
+          ref={headBtn}
+          aria-expanded={menu}
+          aria-controls="cs-menu"
+          aria-label={`${label}, jump to a chapter`}
+          onClick={() => setMenuOpen(!menuOpen.current)}
+        >
+          <span>{label}</span>
+          <svg className="cs-mhead-chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </header>
+      <div
+        className="cs-menu"
+        id="cs-menu"
+        data-open={menu || undefined}
+        inert={!menu}
+        onTouchStart={(e) => {
+          menuSwipe.current = e.touches[0]?.clientY ?? 0;
+        }}
+        onTouchEnd={(e) => {
+          // A swipe up anywhere on the menu puts it away.
+          const y = e.changedTouches[0]?.clientY ?? 0;
+          if (menuSwipe.current - y > 40) setMenuOpen(false, false);
+        }}
+      >
+        <div className="cs-menu-bg" onClick={() => setMenuOpen(false)} />
+        <ul className="cs-menu-list" aria-label="Chapters">
+          <li>
+            <BackLink
+              className="cs-menu-item cs-menu-back"
+              arrowClassName="cs-menu-arrow"
+              list={back.list}
+              item={back.item}
+              ref={(el) => void (menuEls.current[0] = el)}
+            />
+          </li>
+          {chapters.map((c, i) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                className="cs-menu-item"
+                ref={(el) => void (menuEls.current[i + 1] = el)}
+                aria-current={i + 1 === cur ? "true" : undefined}
+                onClick={() => {
+                  const going = i + 1 !== cur;
+                  setMenuOpen(false, false, !going);
+                  if (going) {
+                    fx("tick");
+                    goRef.current(i + 1);
+                  }
+                }}
+              >
+                {c.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     <nav className="dial" ref={root} aria-label="Chapters">
       <BackLink
         className="dial-row dial-back"
@@ -277,7 +462,8 @@ export default function Dial({
           {c.label}
         </button>
       ))}
-    </nav>,
+    </nav>
+    </>,
     host,
   );
 }

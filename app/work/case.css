@@ -796,8 +796,175 @@ html.viewer-open {
 }
 
 /* ——— The chapters dial (desktop) ——— */
-.dial {
+.dial,
+.cs-mnav,
+.cs-menu {
   display: none;
+}
+
+/* ——— Phones and tablets: the home page's header and curved menu, for chapters ——— */
+@media (max-width: 1023px) {
+  .cs-mnav {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 76px;
+    z-index: 26;
+    pointer-events: none;
+  }
+  /* Once the page moves, a backdrop fades in so text can pass under the title */
+  .cs-mnav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--bg) 45%, transparent);
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .cs-mnav[data-scrolled]::before {
+    opacity: 1;
+  }
+  .cs-mhead {
+    position: absolute;
+    top: 28px;
+    left: 20px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    /* 44px tall hit area, bled outward so the text keeps its place */
+    margin: -10px -12px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.4px;
+    color: var(--text-1);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--ease-out);
+  }
+  .cs-mhead:active {
+    transform: scale(0.97);
+  }
+  .cs-mhead:focus-visible {
+    outline: 2px solid var(--text-2);
+    outline-offset: -2px;
+  }
+  .cs-mhead-chev {
+    flex: none;
+    color: var(--text-3);
+    transition: transform 240ms var(--ease-out);
+  }
+  .cs-mhead[aria-expanded="true"] .cs-mhead-chev {
+    transform: rotate(180deg);
+  }
+  /* Open, the title sits above the menu so it can close it */
+  .cs-mnav:has(.cs-mhead[aria-expanded="true"]) {
+    z-index: 41;
+  }
+  .cs-mnav:has(.cs-mhead[aria-expanded="true"])::before {
+    opacity: 0;
+  }
+
+  .cs-menu {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    visibility: hidden;
+    touch-action: none;
+    overscroll-behavior: contain;
+    transition: visibility 0s linear 260ms;
+  }
+  .cs-menu[data-open] {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .cs-menu-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 240ms var(--ease-out);
+  }
+  .cs-menu[data-open] .cs-menu-bg {
+    clip-path: inset(0);
+    transition-duration: 460ms;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .cs-menu-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-menu-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    display: block;
+    height: 48px;
+    /* the empty right side widens the tap target along the row */
+    padding: 0 72px 0 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+    font-size: 28px;
+    line-height: 48px;
+    letter-spacing: -0.6px;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text-3);
+    opacity: 0;
+    cursor: pointer;
+    will-change: transform, opacity;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 150ms ease;
+  }
+  .cs-menu-item[aria-current="true"],
+  .cs-menu-item:active {
+    color: var(--text-1);
+  }
+  /* "All work" leads with its back chevron */
+  .cs-menu-back {
+    display: inline-flex;
+    align-items: center;
+  }
+  /* Sized and weighted to the 28px label, level with its capitals rather than the line box */
+  .cs-menu-arrow {
+    display: flex;
+    margin: 0 -4px 0 -9px;
+    translate: 0 -3px;
+  }
+  .cs-menu-arrow svg {
+    width: 32px;
+    height: 32px;
+  }
+  .cs-menu-arrow path {
+    stroke-width: 2.2;
+  }
+  .cs-menu-item:focus-visible {
+    outline: none;
+  }
+  .cs-menu-item:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 6px 64px 6px -8px;
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px var(--text-2);
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .cs-mhead-chev,
+  .cs-menu-bg,
+  .cs-menu[data-open] .cs-menu-bg {
+    transition-duration: 0ms;
+  }
 }
 @media (min-width: 1024px) {
   .dial {
@@ -887,11 +1054,11 @@ html.viewer-open {
     transform 160ms var(--ease-out);
 }
 @media (max-width: 1023px) {
-  /* Phones and tablets: it sits at the top and scrolls away with the page */
+  /* Phones and tablets: it stays in the header, level with the chapter title */
   .snd {
-    position: absolute;
-    top: 27px;
-    right: 24px;
+    top: 31px;
+    right: 20px;
+    z-index: 27;
   }
 }
 @media (pointer: coarse) {
