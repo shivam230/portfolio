@@ -1,19 +1,17 @@
 import type { ComponentType, SVGProps } from "react";
 import LogoLoop, { type LogoItem } from "./rb/LogoLoop";
 import {
-  LogoAsianPaints, LogoAsianPaintsColor, LogoFoyr, LogoFoyrColor, LogoUpGrad, LogoUpGradColor,
-  LogoReql, LogoReqlColor, LogoFpx, LogoFpxColor,
+  LogoFoyr, LogoFoyrColor, LogoUpGrad, LogoUpGradColor, LogoReql, LogoReqlColor, LogoFpx, LogoFpxColor,
 } from "./brand";
 
-type Svg = ComponentType<SVGProps<SVGSVGElement> & { gid?: string }>;
+type Svg = ComponentType<SVGProps<SVGSVGElement>>;
 type Client =
   | { name: string; mono: Svg; color: Svg; w: number; h: number }
   | { name: string; file: string; w: number; h: number };
 
 // Heights are optical, not equal: marks with a symbol sit taller than pure wordmarks.
 const clients: Client[] = [
-  { name: "Asian Paints", mono: LogoAsianPaints, color: LogoAsianPaintsColor, w: 76.6, h: 20 },
-  { name: "Reckitt", file: "reckitt", w: 45.5, h: 24 },
+  { name: "Aurelix Technologies", file: "aurelix", w: 99.5, h: 24 },
   { name: "upGrad", mono: LogoUpGrad, color: LogoUpGradColor, w: 58.6, h: 15 },
   { name: "Foyr", mono: LogoFoyr, color: LogoFoyrColor, w: 42.5, h: 20 },
   { name: "reql", mono: LogoReql, color: LogoReqlColor, w: 45.8, h: 16 },
@@ -46,7 +44,7 @@ const logos: LogoItem[] = clients.map((c) => ({
           <c.mono width={c.w} height={c.h} />
         </span>
         <span className="logo-color" aria-hidden="true">
-          <c.color width={c.w} height={c.h} gid="apg" />
+          <c.color width={c.w} height={c.h} />
         </span>
       </span>
     ),
