@@ -49,20 +49,17 @@ export type App = {
   name: string;
   line: string;
   store: Store;
-  /** When an app is on more than one store: every mark, in order */
-  stores?: Exclude<Store, null>[];
   href?: string;
   /** A detail page on this site; when set, the row opens it instead of the store. */
   page?: string;
 };
 
-// Every app opens its detail page; Chairside's is its case study.
 /** One line under a section's name where the site points to the section itself (the Next block after a list's last page). */
 export const BUILDS_LINE = "Apps and experiments I ship off the clock.";
 export const FILM_LINE = "I shoot, edit, direct and script.";
 
+// Every app opens its own detail page. Chairside lives in Work only.
 export const apps: App[] = [
-  { name: "Chairside", line: "Dental photos that file themselves to Drive", store: "playstore", stores: ["playstore", "appstore"], href: "https://play.google.com/store/apps/details?id=io.github.shivam230.chairside&pcampaignid=web_share", page: "/work/chairside" },
   { name: "Wind Chime", line: "A wind chime that lives on your desktop", store: "appstore", href: "https://apps.apple.com/in/app/windchime-widget/id6798361376?mt=12", page: "/apps/wind-chime" },
   { name: "Water Loop", line: "Ring toss, but you tilt to steer", store: "appstore", href: "https://apps.apple.com/in/app/water-ring-hoop/id6800396544", page: "/apps/water-loop" },
   { name: "Cursor Travel", line: "How far your cursor went in real life", store: "appstore", href: "https://apps.apple.com/in/app/cursor-travel/id6807822415?mt=12", page: "/apps/cursor-travel" },

@@ -29,7 +29,7 @@ export default function Home() {
           line: a.line,
           href: a.page ?? a.href,
           external: !a.page,
-          mark: (a.stores ?? a.store ?? undefined) as CrownItem["mark"],
+          mark: (a.store ?? undefined) as CrownItem["mark"],
           arrow: a.page ? "right" : a.href ? "upright" : undefined,
         }),
       ),

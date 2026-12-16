@@ -38,7 +38,7 @@ function intro(href: string): { name: string; line: string } {
   return { name: a?.title ?? key, line: a?.lede ?? "" };
 }
 
-/** Which list a page belongs to. Chairside sits in both; it's a Work case study first. */
+/** Which list a page belongs to. */
 export const listOf = (href: string): ListId => (WORK.includes(href) ? "work" : "builds");
 
 export function nextAfter(href: string): Next {
