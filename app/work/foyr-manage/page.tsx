@@ -7,7 +7,8 @@ import Dial from "@/components/case/Dial";
 import HeroShow from "@/components/case/HeroShow";
 import NextUp from "@/components/case/NextUp";
 import SoundSwitch from "@/components/case/SoundSwitch";
-import { socials } from "@/lib/data";
+import { projects, socials } from "@/lib/data";
+import { caseJsonLd, ldJson, seoFor } from "@/lib/seo";
 import { pageMeta } from "@/lib/site";
 import { heroSlides } from "@/lib/hero-slides";
 import { CHAPTERS, DESKTOP, LEDE, MOBILE, SITE_URL } from "@/lib/foyr";
@@ -19,8 +20,8 @@ const HERO = heroSlides(DESKTOP, MOBILE);
 
 export const metadata: Metadata = pageMeta({
   path: "/work/foyr-manage",
-  title: "Foyr Manage - Shivam Itankar",
-  description: `${LEDE} Designed and developed in Framer.`,
+  ...seoFor("/work/foyr-manage"),
+  socialTitle: "Foyr Manage - Shivam Itankar",
   card: LEDE,
   image: "/og/foyr-manage.jpg",
 });
@@ -33,9 +34,21 @@ function VisitSite() {
   );
 }
 
+const PROJECT = projects.find((p) => p.slug === "foyr-manage")!;
+const LD = caseJsonLd({
+  path: "/work/foyr-manage",
+  name: "Foyr Manage",
+  description: seoFor("/work/foyr-manage").description,
+  image: "/og/foyr-manage.jpg",
+  year: PROJECT.year,
+  services: PROJECT.services,
+  client: { name: "Foyr", url: "https://foyr.com" },
+});
+
 export default function FoyrManageCase() {
   return (
     <div className="cs fm">
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(LD)} />
       <Dial chapters={CHAPTERS} back={{ list: "work", item: "foyr-manage" }} />
       <SoundSwitch />
       <main className="cs-main">

@@ -8,7 +8,8 @@ import HeroShow from "@/components/case/HeroShow";
 import NextUp from "@/components/case/NextUp";
 import Flipbook from "@/components/case/Flipbook";
 import SoundSwitch from "@/components/case/SoundSwitch";
-import { socials } from "@/lib/data";
+import { projects, socials } from "@/lib/data";
+import { caseJsonLd, ldJson, seoFor } from "@/lib/seo";
 import { pageMeta } from "@/lib/site";
 import { heroSlides } from "@/lib/hero-slides";
 import {
@@ -32,8 +33,8 @@ const HERO = heroSlides(SCREENS, PLAY, SOCIAL, DECK);
 
 export const metadata: Metadata = pageMeta({
   path: "/work/chairside",
-  title: "Chairside - Shivam Itankar",
-  description: `${LEDE} Branding, product design and development.`,
+  ...seoFor("/work/chairside"),
+  socialTitle: "Chairside - Shivam Itankar",
   card: LEDE,
   image: "/og/chairside.jpg",
 });
@@ -119,9 +120,20 @@ function StoreLinks() {
   );
 }
 
+const PROJECT = projects.find((p) => p.slug === "chairside")!;
+const LD = caseJsonLd({
+  path: "/work/chairside",
+  name: "Chairside",
+  description: seoFor("/work/chairside").description,
+  image: "/og/chairside.jpg",
+  year: PROJECT.year,
+  services: PROJECT.services,
+});
+
 export default function ChairsideCase() {
   return (
     <div className="cs ch">
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(LD)} />
       <Dial chapters={CHAPTERS} back={{ list: "work", item: "chairside" }} />
       <SoundSwitch />
       <main className="cs-main">

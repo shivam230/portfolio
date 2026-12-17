@@ -87,4 +87,5 @@ export const socials = {
   instagram: "https://www.instagram.com/visualsby_shivam/",
   x: "https://x.com/ShivamItankar02",
   studio: "https://www.studio4by5.com",
+  github: "https://github.com/shivam230",
 };

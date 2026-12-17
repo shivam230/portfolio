@@ -5,7 +5,7 @@ import Effects from "@/components/Effects";
 import ClickSpark from "@/components/rb/ClickSpark";
 import GradualBlur from "@/components/rb/GradualBlur";
 import BottomGlow from "@/components/BottomGlow";
-import { DESCRIPTION, NAME, SITE, TITLE, TWITTER } from "@/lib/site";
+import { DESCRIPTION, NAME, SEARCH_TITLE, SITE, TITLE, TWITTER } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -13,7 +13,8 @@ const host = Host_Grotesk({ subsets: ["latin"], weight: ["400", "500"], variable
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: TITLE,
+  // Search results get the searched-for words; shares keep the name and role (openGraph below).
+  title: SEARCH_TITLE,
   description: DESCRIPTION,
   applicationName: NAME,
   authors: [{ name: NAME, url: SITE }],

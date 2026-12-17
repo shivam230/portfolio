@@ -1026,6 +1026,7 @@ export default function Crown({ sections, intro }: { sections: CrownSection[]; i
             aria-hidden={si !== sec || undefined}
             inert={si !== sec || menu}
           >
+            {s.items.length > 0 && <h2 className="sr-only">{s.label}</h2>}
             {s.items.length === 0 ? (
               <div className="cr-intro">{intro}</div>
             ) : (

@@ -8,7 +8,8 @@ import HeroShow from "@/components/case/HeroShow";
 import NextUp from "@/components/case/NextUp";
 import Flipbook from "@/components/case/Flipbook";
 import SoundSwitch from "@/components/case/SoundSwitch";
-import { socials } from "@/lib/data";
+import { projects, socials } from "@/lib/data";
+import { caseJsonLd, ldJson, seoFor } from "@/lib/seo";
 import { pageMeta } from "@/lib/site";
 import { heroSlidesMixed } from "@/lib/hero-slides";
 import { CHAPTERS, GUIDE_PAGES, GUIDE_SECTIONS, LEDE, MARK_STEPS, PRODUCT, SOCIAL, WEBSITE } from "@/lib/reql";
@@ -20,8 +21,8 @@ const HERO = heroSlidesMixed(PRODUCT, SOCIAL, WEBSITE);
 
 export const metadata: Metadata = pageMeta({
   path: "/work/reql",
-  title: "reql - Shivam Itankar",
-  description: `${LEDE} Branding, website and product design.`,
+  ...seoFor("/work/reql"),
+  socialTitle: "reql - Shivam Itankar",
   card: LEDE,
   image: "/og/reql.jpg",
 });
@@ -49,9 +50,21 @@ function VisitSite() {
   );
 }
 
+const PROJECT = projects.find((p) => p.slug === "reql")!;
+const LD = caseJsonLd({
+  path: "/work/reql",
+  name: "reql",
+  description: seoFor("/work/reql").description,
+  image: "/og/reql.jpg",
+  year: PROJECT.year,
+  services: PROJECT.services,
+  client: { name: "reql", url: "https://reql.ai" },
+});
+
 export default function ReqlCase() {
   return (
     <div className="cs">
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(LD)} />
       <Dial chapters={CHAPTERS} back={{ list: "work", item: "reql" }} />
       <SoundSwitch />
       <main className="cs-main">
