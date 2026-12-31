@@ -41,8 +41,20 @@ export const SWATCHES = [
   { name: "Paper", hex: "#F2EEE8" },
 ] as const;
 
+/*
+ * The phone and post strips show each picture at a fixed height (see the
+ * --car-h values on the page), so a picture's width there is known. Each one
+ * also comes as a smaller copy beside it (-540 or -640), and phones and 1x
+ * screens take that one; the full-size file stays for the full-screen reader.
+ */
+const strip = (src: string, w: number, h: number, small: number, tall: number, tallSm: number) => ({
+  srcSet: `${src.replace(/\.webp$/, `-${small}.webp`)} ${small}w, ${src} ${w}w`,
+  sizes: `(max-width: 639px) ${Math.round((tallSm * w) / h)}px, ${Math.round((tall * w) / h)}px`,
+});
+
 const screen = (n: number, alt: string): Shot => ({
   src: `${C}/screens/${String(n).padStart(2, "0")}.webp`,
+  ...strip(`${C}/screens/${String(n).padStart(2, "0")}.webp`, 780, 1688, 540, 476, 400),
   w: 780,
   h: 1688,
   alt: `Chairside app, ${alt} (demo data).`,
@@ -61,6 +73,7 @@ export const SCREENS: Shot[] = [
 
 const play = (n: number, alt: string): Shot => ({
   src: `${C}/play/${String(n).padStart(2, "0")}.webp`,
+  ...strip(`${C}/play/${String(n).padStart(2, "0")}.webp`, 1080, 1920, 640, 473, 420),
   w: 1080,
   h: 1920,
   alt: `Play Store screenshot ${n} of 5: ${alt}`,
@@ -76,6 +89,7 @@ export const PLAY: Shot[] = [
 
 const post = (n: number, alt: string): Shot => ({
   src: `${C}/social/${String(n).padStart(2, "0")}.webp`,
+  ...strip(`${C}/social/${String(n).padStart(2, "0")}.webp`, 1080, 1350, 640, 333, 300),
   w: 1080,
   h: 1350,
   alt: `Social post: ${alt}`,

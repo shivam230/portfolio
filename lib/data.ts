@@ -88,4 +88,5 @@ export const socials = {
   x: "https://x.com/ShivamItankar02",
   studio: "https://www.studio4by5.com",
   github: "https://github.com/shivam230",
+  producthunt: "https://www.producthunt.com/@shivam_itankar",
 };

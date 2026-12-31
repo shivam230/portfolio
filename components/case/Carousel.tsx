@@ -129,7 +129,7 @@ export default function Carousel({
             <img
               src={s.src}
               srcSet={s.srcSet}
-              sizes={s.srcSet ? (kind === "wide" ? WIDE_SIZES : undefined) : undefined}
+              sizes={s.sizes ?? (s.srcSet && kind === "wide" ? WIDE_SIZES : undefined)}
               width={s.w}
               height={s.h}
               // The button's aria-label names it for screen readers; the alt is for image search.

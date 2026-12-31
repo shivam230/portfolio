@@ -1,5 +1,5 @@
 /** One image in a case study: a carousel item, a book page or a slide. */
-export type Shot = { src: string; w: number; h: number; alt: string; srcSet?: string };
+export type Shot = { src: string; w: number; h: number; alt: string; srcSet?: string; sizes?: string };
 
 /*
  * Wide screenshots (1680px) also come at 840px (`-840.webp` beside each file).

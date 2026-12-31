@@ -84,7 +84,7 @@ export function personJsonLd() {
           "Brand identity design", "Product design", "UI/UX design", "Web design", "Framer", "Webflow",
           "SaaS", "iOS app development", "macOS app development", "Motion design", "Filmmaking",
         ],
-        sameAs: [socials.linkedin, socials.instagram, socials.x, socials.github, socials.studio],
+        sameAs: [socials.linkedin, socials.instagram, socials.x, socials.github, socials.studio, socials.producthunt],
       },
       {
         "@type": "WebSite",

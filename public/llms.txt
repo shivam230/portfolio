@@ -1,0 +1,35 @@
+# Shivam Itankar
+
+> Creative Design Engineer in Pune, India. Shivam takes SaaS products from logo to launch: brand identity, product design and websites, designed and built end to end. He runs Studio 4by5 and builds his own apps on the side.
+
+- Services: branding, websites, product design, apps and film.
+- Works with: SaaS startups and product teams, in India and abroad.
+- Contact: contact@studio4by5.com
+- Book a call: https://calendly.com/shi123itankar/new-meeting
+
+## Work
+
+- [reql](https://www.visualsbyshivam.com/work/reql): a new brand identity, marketing website and product UI for reql, an AI regulatory-intelligence platform for India's financial institutions.
+- [Chairside](https://www.visualsbyshivam.com/work/chairside): a case-record app for dental postgraduates in India. Branding, product design and build, live on Google Play and the App Store.
+- [Foyr Manage](https://www.visualsbyshivam.com/work/foyr-manage): the launch website for Foyr Manage, Foyr's agentic project management platform for interior designers, designed and developed in Framer.
+
+## Apps and experiments
+
+- [Commit Font](https://www.visualsbyshivam.com/apps/commit-font): type a word and it becomes a GitHub contribution graph that spells it out.
+- [Stamp Font](https://www.visualsbyshivam.com/apps/stamp-font): a font where every letter is a real postage stamp from a country that starts with it.
+- [Pen Fight](https://www.visualsbyshivam.com/apps/pen-fight): a cinematic take on the school-bench pen fight game, for iPhone.
+- [Water Loop](https://www.visualsbyshivam.com/apps/water-loop): the water-filled ring-toss toy from childhood, rebuilt for iPhone.
+- [ScriptFloww](https://www.visualsbyshivam.com/apps/scriptfloww): a writing app that wipes the page if you stop typing for 7 seconds.
+- [Wind Chime](https://www.visualsbyshivam.com/apps/wind-chime): a wind chime widget for the Mac desktop.
+- [Cursor Travel](https://www.visualsbyshivam.com/apps/cursor-travel): a Mac menu-bar app that measures how far your cursor travels in real distance.
+- [PSP Spidey](https://www.visualsbyshivam.com/apps/psp-spidey): an old PSP 3004 revived as a desk companion.
+- [Clock It](https://www.visualsbyshivam.com/apps/clock-it): a camera counter for the Gen Z clock it move, in progress.
+
+## Elsewhere
+
+- [Studio 4by5](https://www.studio4by5.com)
+- [LinkedIn](https://www.linkedin.com/in/shivam-itankar-40576218b)
+- [GitHub](https://github.com/shivam230)
+- [Instagram](https://www.instagram.com/visualsby_shivam/)
+- [X](https://x.com/ShivamItankar02)
+- [Product Hunt](https://www.producthunt.com/@shivam_itankar)
